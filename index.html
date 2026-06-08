@@ -1,0 +1,3550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Norton University - Surgical Pathology Quiz</title>
+<style>
+  :root {
+    --page-bg: #ffffff;
+    --card-bg: #f8f9fa;
+    --text: #1a1a1a;
+    --muted: #666666;
+    --line: #d7dce1;
+    --light: #e0e0e0;
+    --blue: #2f80ed;
+    --blue-soft: #e8f2ff;
+    --green: #29a354;
+    --green-soft: #e8f8ee;
+    --red: #d64545;
+    --red-soft: #fdeaea;
+    --button: #eeeeee;
+    --shadow: 0 14px 38px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--page-bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .wrap {
+    width: min(980px, calc(100% - 24px));
+    margin: 0 auto;
+    padding: 28px 0 96px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
+  header p {
+    margin: 0;
+    font-size: clamp(1rem, 2.8vw, 1.25rem);
+    color: var(--muted);
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid #e6e9ed;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: clamp(16px, 3vw, 28px);
+  }
+  .session-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .session-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .session-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  button {
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s ease, background .12s ease, opacity .12s ease;
+    background: var(--button);
+    color: var(--text);
+  }
+  button:hover { transform: translateY(-1px); filter: brightness(.97); }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .primary { background: var(--blue); color: #ffffff; }
+  .danger { background: var(--red); color: #ffffff; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: .92rem;
+    margin: 6px 0 8px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: #e7e9ec;
+    overflow: hidden;
+    border: 1px solid #d7dce1;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    transition: width .2s ease;
+  }
+  .bubbles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 8px;
+    margin: 18px 0 22px;
+  }
+  .bubble {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #e0e0e0;
+    color: #444444;
+    border: 2px solid transparent;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    font-size: .9rem;
+  }
+  .bubble.correct { background: var(--green); color: #ffffff; }
+  .bubble.wrong { background: var(--red); color: #ffffff; }
+  .bubble.active { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47,128,237,.16); }
+  .question-card {
+    background: #ffffff;
+    border: 1px solid #e0e3e7;
+    border-radius: 18px;
+    padding: clamp(16px, 3vw, 24px);
+  }
+  .question-label {
+    color: var(--blue);
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: clamp(1.06rem, 2.8vw, 1.32rem);
+    line-height: 1.45;
+    font-weight: 750;
+    margin-bottom: 18px;
+    white-space: pre-wrap;
+  }
+  .answers { display: grid; gap: 12px; }
+  .option {
+    background: #ffffff;
+    border: 1px solid #d6dbe0;
+    border-radius: 14px;
+    padding: 14px 15px;
+    cursor: pointer;
+    line-height: 1.42;
+    transition: background .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .option:hover { background: #f0f2f4; }
+  .option.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+  }
+  .option.wrong {
+    background: var(--red-soft);
+    border-color: var(--red);
+    box-shadow: inset 0 0 0 1px var(--red);
+  }
+  .option.locked { cursor: default; }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .nav-row button { min-width: 120px; }
+  .score-screen {
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #e0e3e7;
+    border-radius: 18px;
+    padding: clamp(20px, 4vw, 34px);
+  }
+  .score-circle {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(var(--green) 0deg, var(--light) 0deg);
+  }
+  .score-inner {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 1.7rem;
+    font-weight: 900;
+  }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .stat {
+    border: 1px solid #e0e3e7;
+    border-radius: 14px;
+    background: #fafafa;
+    padding: 14px 10px;
+  }
+  .stat strong { display: block; font-size: 1.45rem; margin-bottom: 4px; }
+  .admin-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 58px;
+    height: 58px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(47,128,237,.35);
+    font-size: 1.35rem;
+    z-index: 50;
+  }
+  .admin-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.26);
+    display: none;
+    z-index: 60;
+  }
+  .admin-overlay.open { display: block; }
+  .admin-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: min(520px, 100%);
+    height: 100vh;
+    background: #ffffff;
+    border-left: 1px solid #d9dde2;
+    box-shadow: -16px 0 42px rgba(0,0,0,.18);
+    padding: 18px;
+    overflow: auto;
+    transform: translateX(100%);
+    transition: transform .18s ease;
+    z-index: 70;
+  }
+  .admin-panel.open { transform: translateX(0); }
+  .admin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .admin-head h2 { margin: 0; }
+  label { display: block; font-weight: 800; margin: 12px 0 6px; }
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid #cfd5db;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font: inherit;
+    background: #ffffff;
+    color: var(--text);
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .option-editor { display: grid; gap: 8px; margin-top: 8px; }
+  .admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .small-note { color: var(--muted); font-size: .88rem; line-height: 1.35; }
+  @media (max-width: 640px) {
+    .wrap { width: min(100% - 16px, 980px); padding-top: 16px; }
+    .card { border-radius: 18px; padding: 14px; }
+    .session-row { align-items: stretch; }
+    .session-buttons, .nav-row { width: 100%; }
+    .session-buttons button, .nav-row button { flex: 1; min-width: 0; }
+    .bubbles { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 6px; }
+    .bubble { min-width: 30px; height: 30px; font-size: .82rem; }
+    .score-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Norton University </h1>
+    <p>Surgical Pathology 1 — Prof. CHEA KIM LONG</p>
+  </header>
+
+  <main class="card">
+    <div class="session-row">
+      <div class="session-title" id="sessionTitle">Session 1 of 9</div>
+      <div class="session-buttons">
+        <button id="prevSessionBtn">← Prev Session</button>
+        <button id="nextSessionBtn">Next Session →</button>
+      </div>
+    </div>
+    <div class="progress-meta">
+      <span id="progressText">Question 1 of 30</span>
+      <span id="sessionScoreMini">0 answered</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="bubbles" id="bubbles"></div>
+    <section id="quizArea"></section>
+  </main>
+</div>
+
+<button class="admin-fab" id="adminFab" title="Open admin panel">✎</button>
+<div class="admin-overlay" id="adminOverlay"></div>
+<aside class="admin-panel" id="adminPanel" aria-label="Admin panel">
+  <div class="admin-head">
+    <h2>Admin Panel</h2>
+    <button id="closeAdminBtn">Close</button>
+  </div>
+  <p class="small-note">Edit questions, options, correct answers, add new questions, or delete questions. Changes appear instantly without reloading.</p>
+  <label for="adminQuestionSelect">Question</label>
+  <select id="adminQuestionSelect"></select>
+
+  <label for="adminQuestionText">Question text</label>
+  <textarea id="adminQuestionText"></textarea>
+
+  <label>Answer options</label>
+  <div class="option-editor" id="adminOptions"></div>
+  <div class="admin-actions">
+    <button id="addOptionBtn">Add option</button>
+    <button id="removeOptionBtn">Remove last option</button>
+  </div>
+
+  <label for="adminCorrectSelect">Correct answer</label>
+  <select id="adminCorrectSelect"></select>
+
+  <div class="admin-actions">
+    <button class="primary" id="addQuestionBtn">Add new question to this session</button>
+    <button class="danger" id="deleteQuestionBtn">Delete selected question</button>
+  </div>
+</aside>
+
+<script>
+let questions = [
+  {
+    "q": "1- What is a general pathology of a surgery ? It is :",
+    "options": [
+      "A. defined as infections that occur 30 days after surgery",
+      "B. a manifestations and diagnosis of disease",
+      "C. the invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "D. a common bacterial skin infection"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "2- What are the 4 classic signs of inflammation ?",
+    "options": [
+      "A. abdominal pain, vomiting, nausea, diarrhea",
+      "B. pain, redness, swelling, heat",
+      "C. pain, headache, fever, Muscle spasms",
+      "D. pain, redness, warm, and swelling"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "3- What is the acute inflammation ? The acute inflammation is :",
+    "options": [
+      "A. the development of disease, can have long time",
+      "B. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a common bacterial skin infection",
+      "D. SDUW RI WKH ERG\\¶V RU D YLWDO SDUW RI WKH LPPXQH V\\VWHP¶V UHVSRQVH WR LQMXU\\ DQG LQIHFWLRQ"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "4- What is inflammation in the body? It is :",
+    "options": [
+      "A. D YLWDO SDUW RI WKH LPPXQH V\\VWHP¶V UHVSRQVH WR LQMXU\\ DQG LQIHFWLRQ",
+      "B. the invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a common bacterial skin infection",
+      "D. alteration of the state of health, to come manifest, to be in order by the signs and symptoms"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "5- What is the chronic inflammation ? It is :",
+    "options": [
+      "A. the development of disease, can have long time",
+      "B. the invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a common bacterial skin infection",
+      "D. not contagious from person to person"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "6- What is affection ? It is :",
+    "options": [
+      "A. Alteration of the state of health, to come manifest, to be in order by the signs and symptoms",
+      "B. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a common bacterial skin infection",
+      "D. SDUW RI WKH ERG\\¶V RU D YLWDO SDUW RI WKH LPPXQH V\\VWHP¶V UHVSRQVH WR LQMXU\\ DQG LQIHFWLRQ"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "7- What is inflammation diagnosed ? Inflammation is diagnosed by:",
+    "options": [
+      "A. on finding antibodies and culture of a sample from the infected site",
+      "B. physical exam, blood tests, and X-rays",
+      "C. on a physical exam, medical and immunization history",
+      "D. physical examination, ultrasonography, and CT scan"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "8- What is the main cause of inflammation in the body? -The main cause of inflammation in the body is :",
+    "options": [
+      "A. the herpes simplex virus (HSV)",
+      "B. a type of tissue death caused by not enough blood supply",
+      "C. an injury or infection",
+      "D. the bacterium, usually the pyogenic Staphylococcus aureus"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "9- What causes skin inflammation? Skin inflammation can occur due to :",
+    "options": [
+      "A. an immune response dysfunction, an allergic reaction, or an infection",
+      "B. a type of tissue death caused by not enough blood supply",
+      "C. the herpes simplex virus (HSV)",
+      "D. the bacterium, usually the pyogenic Staphylococcus aureus"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "10- What are the cardinal signs of inflammation ? There are :",
+    "options": [
+      "A. an immune response dysfunction, an allergic reaction, or an infection",
+      "B. a type of tissue death caused by not enough blood supply",
+      "C. calor, dolor, rubor, and tumor",
+      "D. numbness, pain, coolness, and vomiting"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "11- What is affection ? It is :",
+    "options": [
+      "A. a common bacterial skin infection",
+      "B. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. D ³GLVSRVLWLRQ RI ERG\\´ that is often associated with a feeling",
+      "D. SDUW RI WKH ERG\\¶V RU D YLWDO SDUW RI WKH LPPXQH V\\VWHP¶V UHVSRQVH WR LQMXU\\ DQG LQIHFWLRQ"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "12- How are inflammatory diseases diagnosed ? Inflammation diseases diagnosed by :",
+    "options": [
+      "A. clinical examination and history",
+      "B. a physical exam and blood tests",
+      "C. a physical examination, and ultrasonography",
+      "D. on medical and immunization history"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "13- What are some examples of inflammatory ? Examples include :",
+    "options": [
+      "A. allergy, asthma, autoimmune diseases",
+      "B. pain, redness, swelling, heat",
+      "C. pain, headache, fever, Muscle spasms",
+      "D. pain, redness, warm, and swelling"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "14- What are the most common inflammatory diseases? They are include :",
+    "options": [
+      "A. asthma, tuberculosis, rheumatoid arthritis, and sinusitis",
+      "B. pneumonia, cancer, popliteal aneurysm",
+      "C. headache, muscle spasms, heart disease",
+      "D. swelling, ischaemia, lipomas."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "21- What is infection of a surgery ? It is :",
+    "options": [
+      "A. defined as infections that occur 30 days after surgery",
+      "B. a manifestations and diagnosis of disease",
+      "C. the development of disease, can have long time",
+      "D. a common bacterial skin infection"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "22- What is infection of a surgery ? It is :",
+    "options": [
+      "A. the development of disease, can have long time",
+      "B. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a common bacterial skin infection",
+      "D. SDUW RI WKH ERG\\¶V RU D YLWDO SDUW RI WKH LPPXQH V\\VWHP¶V UHVSRQVH WR LQMXU\\ DQG LQIHFWLRQ"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "23- An infections occurs is disease when bacteria :",
+    "options": [
+      "A. enter your body and begin multiply",
+      "B. unhurriedly and begin multiply",
+      "C. enter your body and quietly or calmly",
+      "D. enter your body, unhurriedly and calmly."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "24- The Complications of infectious diseases are :",
+    "options": [
+      "A. bone infection , meningitis",
+      "B. diarrhea, pneumonia,",
+      "C. meningitis, pneumonia",
+      "D. tissue death, blood infection"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "25- What are the symptoms of bacterial infections ?",
+    "options": [
+      "A. sneezing, pain, tenderness, and diarrhea,",
+      "B. sneezing, diarrhea, abscess with pus formation a fever",
+      "C. fever, inflammation, pain, a feeling of illness",
+      "D. coughing, sneezing, diarrhea, and fever"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "26- What are the main causes of infection ?",
+    "options": [
+      "A. Parasites, bacillus diphteric, Spirochetis",
+      "B. Viruses, Colibacillus, Vibrion septic.",
+      "C. Pneumococcus, Fungi, bacillus diphteric,",
+      "D. Fungi, Parasites, Viruses, bacteria"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "27- A few types of infections have been linked to a long-term increased risk of cancer, they are :",
+    "options": [
+      "A. Human papillomavirus, a break in your skin, Helicobacter pylori",
+      "B. Contact with infected people, Helicobacter pylori, and Hepatitis B",
+      "C. Helicobacter pylori, Human papillomavirus, and Hepatitis B",
+      "D. Human papillomavirus, Contact with contaminated surfaces, Hepatitis B."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "28- What are the four types of infection of surgery ? The bacteria of surgery are explained below :",
+    "options": [
+      "A. Staphylococcus aureus, Streptococcus haemolyticus, Bacillus tetanic and Escherichia coli",
+      "B. Escherichia coli, Herpes simplex virus or HSV 1, Bacillus tetanic, and Mycobacterium tuberculosis",
+      "C. Colibacillus, Mycobacterium tuberculosis, Staphylococcus aureus, and HSV 2",
+      "D. Streptococcus haemolyticus, HSV 2, Pseudomonas, and Mycobacterium tuberculosis."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "29- What is the primary habitat for many Bacillus species?",
+    "options": [
+      "A. Humans and other large primates",
+      "B. Dust",
+      "C. Water",
+      "D. Herbivores"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "30- How are Bacillus species differentiated from Clostridium species ?",
+    "options": [
+      "A. Bacillus are aerobic, while Clostridium are anaerobic",
+      "B. Bacillus form endospores, while Clostridium do not.",
+      "C. Bacillus are Gram negative, while Clostridium are Gram positive",
+      "D. Bacillus are catalase negative, while Clostridium are catalase positive."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "31- The infections by the germs anaerobics, they are :",
+    "options": [
+      "A. Bacillus tetanic, Vibrion septic, Clostridium perfringens",
+      "B. Bacille de charbon, Colibacillus, and Proteus pyocyanic",
+      "C. Streptococcus haemolyticus, Staphylococcus aureus and bacillus typhical",
+      "D. Bacillus of Koch. Gonococcus, Bacillus diphteric"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "32- The infections by the germs aerobics, they are :",
+    "options": [
+      "A. Bacillus tetanic, Vibrion septic,Clostridium perfringens",
+      "B. Vibrion septic. Spirochetis, Actinomyces",
+      "C. Bacille de charbon, Colibacillus, and Proteus pyocyanic",
+      "D. Bacillus gas grangrene, Candida albicans, Amibes entamoeba hystolytica"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "33- What is antiseptie ? It is :",
+    "options": [
+      "A. to destroy the cause of bacteria",
+      "B. to develop of the bacteria",
+      "C. a method to prevent of the body",
+      "D. to contact and to develop of the virus"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "34- What is aseptie ? It is :",
+    "options": [
+      "A. a method struggle the infection by surgery to destroy the cause of bacteria",
+      "B. infectious disease to destroy the cause of bacteria",
+      "C. a method to prevent of the body by the instruments of surgery against of contact to develop of the bacterias",
+      "D. Infectious illness to destroy the cause of bacteria"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "35- What are the main causes of infection ? The main causes of infection are :",
+    "options": [
+      "A. Viruses, HSV1, HSV2,",
+      "B. Bacteria, Viruses, Fungi, Parasites",
+      "C. Ascaris, HSV1, HSV2,",
+      "D. Spirochetis, HSV1, HSV2"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "36- Malaria is caused of infection by :",
+    "options": [
+      "A. Parasites",
+      "B. Bacteria",
+      "C. Viruses",
+      "D. Fungi"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "37- Many skin diseases are caused of infection by :",
+    "options": [
+      "A. Parasites",
+      "B. Bacteria",
+      "C. Viruses",
+      "D. Fungi"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "38- What are the symptoms of infections ?",
+    "options": [
+      "A. pain and redness or inflammation of your skin",
+      "B. inflammation, fever, vomiting, diarrhea, fatigue",
+      "C. swelling, pain, heat, and redness",
+      "D. swelling and becomes fluctuant and loss of function of skin"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "39- The symptoms of infections are :",
+    "options": [
+      "A. coughing, fever, diarrhea, and sneezing",
+      "B. skin breakdown and change in skin color to red or black",
+      "C. swelling and becomes fluctuant and loss of function of skin",
+      "D. pain and redness or inflammation of your skin and a skin sore or rash"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "40- A few types of infections have been linked to a long-term increased risk of :",
+    "options": [
+      "A. destroy a blood vessel and cause serious bleeding",
+      "B. swollen lymph nodes and septicemia",
+      "C. Respiratory failure and death",
+      "D. pneumonia, cancer"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "45- What is cellulitis ? It is :",
+    "options": [
+      "A. defined as infections that occur 30 days after surgery",
+      "B. a manifestations and diagnosis of disease",
+      "C. the invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "D. a common bacterial skin infection"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "46- What are causes cellulitis? Cellulitis are commonly caused by :",
+    "options": [
+      "A. infection of the hair follicle",
+      "B. Skin of acute inflammation of the soft tissues",
+      "C. Skin injuries such as cuts, and insect bites",
+      "D. Bacteria infection and Parasites"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "47- What are the Symptoms of cellulitis ? They are :",
+    "options": [
+      "A. pain and redness or inflammation of your skin and a skin sore",
+      "B. swelling, pain, heat, and redness",
+      "C. swelling and becomes fluctuant and loss of function of skin",
+      "D. skin breakdown and change in skin color to red or black"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "48- What are causes cellulitis? Cellulitis are commonly caused by :",
+    "options": [
+      "A. Staphylococcus and Streptococcus bacteria",
+      "B. Bacteria infection and Parasites",
+      "C. a localized skin collection of pus",
+      "D. infection of the hair follicle"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "49- What are the symptoms of cellulitis ? They are :",
+    "options": [
+      "A. pain and redness or inflammation of your skin",
+      "B. inflammation, fever, vomiting, diarrhea, fatigue",
+      "C. swelling, pain, heat, and redness",
+      "D. swelling and becomes fluctuant and loss of function of skin"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "50- The Complications of cellulitis are :",
+    "options": [
+      "A. tissue death, blood infection",
+      "B. diarrhea, pneumonia",
+      "C. bone infection , meningitis",
+      "D. meningitis, pneumonia"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "51- Preventing cellulitis :",
+    "options": [
+      "A. a break in your skin, Æ no clean it immediately and no apply antibiotic",
+      "B. Contact with infected people, especially Æ through kissing and sex.",
+      "C. a break in your skin, Æ clean it immediately and apply antibiotic",
+      "D. Contact with contaminated surfaces, Æ food, and water."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "52- Cellulitis is diagnosed by Physical exam might reveal :",
+    "options": [
+      "A. skin of acute inflammation of the soft tissues",
+      "B. on sight to determine swelling of the skin and redness and warmth of the affected area",
+      "C. on sight to determine the toxin in the blood or by culture of a sample from the infected site",
+      "D. the signs and symptoms of muscle spasms, stiffness and pain"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "53- An infection at risk for cellulitis should take extra precautions, including:",
+    "options": [
+      "A. Keeping skin moist to prevent cracking promptly, Æ treating superficial skin infections",
+      "B. Contact with infected people, especially Æ through kissing and sex.",
+      "C. no treating superficial skin infections Æ when Keeping skin moist to prevent cracking promptly",
+      "D. a break in your skin, Æ no clean it immediately and no apply antibiotic"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "54- Cellulitis is diagnosed by :",
+    "options": [
+      "A. the signs and symptoms of muscle spasms, stiffness and pain",
+      "B. CT scan",
+      "C. X-ray",
+      "D. Physical exam, redness and warmth of the affected area swollen"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "55- The symptoms of cellulitis are :",
+    "options": [
+      "A. fever, abscess",
+      "B. nausea, vomiting, diarrhea, abdominal pain",
+      "C. a central area that has an abscess with pus formation a fever, warm skin and sweating",
+      "D. fever, chest pain, shortness of breath"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "60- What is tetanus ? Tetanus is :",
+    "options": [
+      "A. a common bacterial skin infection",
+      "B. SDUW RI WKH ERG\\¶V RU D YLWDO SDUW RI WKH LPPXQH V\\VWHP¶V UHVSRQVH WR LQMXU\\ DQG LQIHFWLRQ",
+      "C. the development of disease, can have long time",
+      "D. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "61- What is tetanus diagnosed ? Tetanus is diagnosed by:",
+    "options": [
+      "A. on finding antibodies and culture of a sample from the infected site",
+      "B. physical exam, blood tests, and X-rays",
+      "C. on a physical exam, medical and immunization history",
+      "D. physical examination, ultrasonography, and CT scan"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "62- What is tetanus ? Tetanus is :",
+    "options": [
+      "A. the development of disease, can have long time",
+      "B. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a common bacterial skin infection",
+      "D. not contagious from person to person"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "63- Signs and symptoms of tetanus appear :",
+    "options": [
+      "A. Sweating, Headache, trouble swallowing",
+      "B. swelling, pain, heat, and redness",
+      "C. swelling and becomes fluctuant and loss of function of skin",
+      "D. skin breakdown and change in skin color to red or black"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "64- The average incubation period of tetanus is :",
+    "options": [
+      "A. typically three to twenty-one days",
+      "B. typically thirty to ninety days",
+      "C. seven to ten days",
+      "D. Fourteen to twenty days"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "65- In neonatal tetanus, after birth, symptoms usually appear from :",
+    "options": [
+      "A. 4 to 14 days",
+      "B. 14 t0 24 days",
+      "C. 31 to 34 days",
+      "D. 34 to 40 days"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "66- After tetanus bacteria enter your body through a wound anytime from :",
+    "options": [
+      "A. a few days to several weeks",
+      "B. a few months to several months",
+      "C. a few years to several years",
+      "D. typically thirty to forty days"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "67- Signs and symptoms of tetanus appear :",
+    "options": [
+      "A. skin breakdown and change in skin color to red or black",
+      "B. diarrhea, fatigue, fever, vomiting",
+      "C. swelling and becomes fluctuant and loss of function of skin",
+      "D. fever, high blood pressure, a fast heart rate. trouble swallowing"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "68- The majority complication of tetanus is :",
+    "options": [
+      "A. the high probability of death",
+      "B. secondary infections",
+      "C. hypertension",
+      "D. it has a low fatality rate ."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "69-The causes of tetanus is :",
+    "options": [
+      "A. bacterium Clostridium tetani",
+      "B. Streptococcus and Escherichia coli",
+      "C. Clostridium perfringens",
+      "D. Clostridium difficile."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "70- Complications of tetanus infection may include:",
+    "options": [
+      "A. empyema, bronchopleural fistula, and destroy a blood vessel",
+      "B. secondary infections, pulmonary embolism, and empyema",
+      "C. broken bones, pulmonary embolism and hypertension",
+      "D. broken bones, pulmonary embolism and blockage of a lung artery"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "71- The symptoms of tetanus are :",
+    "options": [
+      "A. release or to set free of the jaw muscles",
+      "B. a small blister with surrounding swelling",
+      "C. spasm of the jaw muscles",
+      "D. easy in swallowing"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "72- Common signs and symptoms of tetanus include :",
+    "options": [
+      "A. skin breakdown and change in skin color to red or black",
+      "B. swelling and becomes fluctuant and loss of function of skin",
+      "C. swelling, pain, heat, and redness",
+      "D. painful body spasms lasting for several minutes"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "73- Common signs and symptoms of tetanus include :",
+    "options": [
+      "A. spasms and stiffness of your abdominal muscles",
+      "B. easy in swallowing",
+      "C. swelling, pain, heat, and redness",
+      "D. a small blister with surrounding swelling"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "77- What is the main cause of Panaris ? The main cause of inflammation in the body is :",
+    "options": [
+      "A. the herpes simplex virus (HSV)",
+      "B. a type of tissue death caused by not enough blood supply",
+      "C. an injury or infection",
+      "D. the bacterium, usually the pyogenic Staphylococcus aureus"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "78- What is Herpetic Whitlow or panaris : It is :",
+    "options": [
+      "A. the death of body tissue",
+      "B. a small cuts or abrasions in the skin",
+      "C. a lesion or about infection of the tip of the finger or thumb",
+      "D. made up of an abnormal cells growth in the body."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "79- What is Herpetic Whitlow or Panaris ? It is :",
+    "options": [
+      "A. an infection of the skin that can occur around the nail",
+      "B. made up of an abnormal cells growth in the body",
+      "C. the death of body tissue",
+      "D. a small cuts or abrasions in the skin."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "80- What are the symptoms of Herpetic Whitlow or panaris: They are:",
+    "options": [
+      "A. lesions generally small and very painful to the touch",
+      "B. pale skin that quickly turns gray",
+      "C. germ under the skin",
+      "D. lesions generally small and no pain in the area around a wound to the touch."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "81- What is diagnosed of Herpetic Whitlow or panaris : It is diagnosed by :",
+    "options": [
+      "A. blisters, will appear and begin to fill with liquid or pus",
+      "B. blood test, clinical, and physical examination can confirm",
+      "C. severely damaged tissues ordering normal tests",
+      "D. wounds that are very deep : a type of tissue death"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "82- What are the signs and symptoms of panaris : The symptoms are :",
+    "options": [
+      "A. a small blister with surrounding swelling",
+      "B. swelling and reddening appear 2-10 days",
+      "C. swelling and reddening appear 2-20 days",
+      "D. no pain in the area around a wound"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "83- The Symptoms of panaris are :",
+    "options": [
+      "A. pain and redness or inflammation of your skin and a skin sore or rash",
+      "B. swelling, pain, heat, and redness",
+      "C. skin breakdown and change in skin color to red or black",
+      "D. swelling, reddening and tenderness of the skin of infected finger"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "84- The cause of HSV1or herpetic whitlow is herpes simplex virus, appear :",
+    "options": [
+      "A. in the mouth, nose or lips and around the face",
+      "B. infections typically involve the area around the genitals (HSV-2)",
+      "C. around the skin of the tip of the thumb",
+      "D. in the area around a wound and the skin of body"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "85- The cause of HSV2 or herpetic whitlow is herpes simplex virus, appear :",
+    "options": [
+      "A. in the mouth, nose or lips and around the face (HSV-1)",
+      "B. infections typically involve the area around the genitals (HSV-2)",
+      "C. a lesion or about infection of the tip of the finger or thumb",
+      "D. in the area around a wound and the skin of body."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "86- The differential diagnoses of herpetic whitlow are :",
+    "options": [
+      "A. cellulitis and paronychia",
+      "B. Necrotising fascilitis,",
+      "C. Sebaceous cyst",
+      "D. Warm abscess."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "91- What is Anthrax ? It is :",
+    "options": [
+      "A. the development of disease, can have long time",
+      "B. the invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. Infectious disease, the skin form small blister with surrounding swelling",
+      "D. a common bacterial skin infection"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "92- What are the signs of anthrax ?",
+    "options": [
+      "A. abdominal pain, vomiting, nausea, diarrhea",
+      "B. pain, redness, swelling, heat",
+      "C. pain, headache, fever, Muscle spasms",
+      "D. pain, redness, warm, and swelling"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "93- Is anthrax contagious ?",
+    "options": [
+      "A. It is spread by contact with the bacterium's spores and contagious",
+      "B. It is spread by contact with the bacterium's spores and not contagious",
+      "C. It is infectious disease and not life-threatening",
+      "D. It is infectious disease and can occur not form."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "94- Anthrax can occur in :",
+    "options": [
+      "A. two forms",
+      "B. three forms",
+      "C. four forms",
+      "D. five forms"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "95- where are lesion from anthrax can occur :",
+    "options": [
+      "A. lesion on the skin anthrax of the neck with an ulcer and with a black, center eschar",
+      "B. OHVLRQ FDQQ¶W EH WUDQVPLWWHG WR KXPDQV ZKHQ LW LV QRW LPPXQLW\\ V\\VWHP",
+      "C. $QWKUD[ FDQ EH WUDQVPLWWHG WR KXPDQV FDQQ¶W FRQWDFW ZLWK LQIHFWHG DQLPDOV",
+      "D. OHVLRQ IURP DQWKUD[ FDQQ¶W EH WUDQVPLWWHG WR KXPDQV"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "96- What is Anthrax diagnosed ? Anthrax is diagnosed by:",
+    "options": [
+      "A. on finding antibodies, blood tests, and culture of a sample from the infected site",
+      "B. physical exam, blood tests, and X-rays",
+      "C. on a physical exam, medical and immunization history",
+      "D. physical examination, ultrasonography, and CT scan"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "97- The symptoms of injection form Anthrax are :",
+    "options": [
+      "A. fever, abscess at the site of drug injection",
+      "B. nausea, vomiting, diarrhea, abdominal pain",
+      "C. a central area that has an abscess with pus formation a fever, warm skin and Sweating",
+      "D. fever, chest pain, shortness of breath"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "98- The symptoms of intestinal form Anthrax are :",
+    "options": [
+      "A. fever, abscess at the site of drug injection",
+      "B. nausea, vomiting, diarrhea, abdominal pain",
+      "C. a central area that has an abscess with pus formation a fever, warm skin and Sweating",
+      "D. fever, chest pain, shortness of breath"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "99- The symptoms of inhalational form Anthrax are :",
+    "options": [
+      "A. fever, abscess at the site of drug injection",
+      "B. nausea, vomiting, diarrhea, abdominal pain",
+      "C. a central area that has an abscess with pus formation a fever, warm skin and Sweating",
+      "D. fever, chest pain, shortness of breath"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "100- How is anthrax contracted ? Anthrax can infect humans in :",
+    "options": [
+      "A. one way",
+      "B. two ways",
+      "C. three ways",
+      "D. four ways."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "101- How do the endospores that cause cutaneous anthrax enter the body ?",
+    "options": [
+      "A. Through breathing",
+      "B. By consuming contaminated foods",
+      "C. Through small cuts or abrasions in the skin",
+      "D. Through sexual activity"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "102- How do the endospores that cause cutaneous anthrax enter the body?",
+    "options": [
+      "A. Through small cuts or abrasions in the skin",
+      "B. By consuming contaminated foods",
+      "C. Through sexual activity",
+      "D. Through injection"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "103- How do the endospores that cause cutaneous anthrax enter the body?",
+    "options": [
+      "A. Through insect vectors",
+      "B. Through sexual activity",
+      "C. Through inhalational",
+      "D. Through small cuts or abrasions in the skin"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "104- What is dignosed in following of sentence with the signs : fever, chest pain, and shortness of breath. The diagnostic is :",
+    "options": [
+      "A. anthrax form injection",
+      "B. anthrax form breathing or inhalational",
+      "C. anthrax form eating",
+      "D. warm abscess form injection"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "105- What is dignosed in following of sentence with the signs : fever, swelling, Pain or painful, redness or red and loss of function. The diagnostic is :",
+    "options": [
+      "A. warm abscess form injection",
+      "B. anthrax form breathing or inhalational",
+      "C. anthrax form injection",
+      "D. cellulitis form inflammation of your skin"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "106- What is dignosed in following of sentence with the signs : diarrhea, nausea, vomiting, abdominal pain. The diagnostic is :",
+    "options": [
+      "A. anthrax form injection",
+      "B. warm abscess form injection",
+      "C. anthrax form intestinal",
+      "D. anthrax form breathing or inhalational."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "107- What is dignosed in following of sentence with the signs : small blister, swelling, painless, ulcer. The diagnostic is :",
+    "options": [
+      "A. anthrax form injection",
+      "B. warm abscess form injection",
+      "C. cellulitis form inflammation of your skin",
+      "D. anthrax form skin"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "108- What are signs and symptoms Anthrax? They are :",
+    "options": [
+      "A. fever, chest pain, and shortness of breath",
+      "B. pain, redness, swelling, heat",
+      "C. Muscle spasms, fever, headache",
+      "D. air under the skin and blisters with foul-smelling discharge"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "109- What are the signs of anthrax ?",
+    "options": [
+      "A. pain, headache, fever, Muscle spasms",
+      "B. pain, redness, swelling, heat",
+      "C. fever, abscess",
+      "D. pain, redness, warm, and swelling"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "110- Anthrax is an infection caused by :",
+    "options": [
+      "A. bacterium Bacillus anthracis",
+      "B. bacterium Clostridium tetani",
+      "C. bacillus fusiformis",
+      "D. clostridium perfringens"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "111- What are the signs of anthrax ?",
+    "options": [
+      "A. Bacillus fusiformis",
+      "B. the bacterium tetani",
+      "C. small blister, swelling, painless and ulcer",
+      "D. Clostridium perfringens"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "121- What is warm or hot abscesses ? It is :",
+    "options": [
+      "A. Alteration of the state of health, to come manifest, to be in order by the signs and symptoms",
+      "B. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a localized collection of pus",
+      "D. a common bacterial skin infection"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "122- What are the signs of abscesses ? It is :",
+    "options": [
+      "A. abdominal pain, vomiting, nausea, diarrhea",
+      "B. pain, redness, swelling, heat",
+      "C. pain, headache, fever, Muscle spasms",
+      "D. pain, redness, warm, and swelling"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "123- What is diagnosed of deep abscess ? Deep abscesses is diagnose by:",
+    "options": [
+      "A. ultrasonography, and CT scan",
+      "B. physical exam, blood tests, and X-rays",
+      "C. physical exam, medical and immunization history",
+      "D. physical examination"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "124- What is warm or hot abscesses ? It is :",
+    "options": [
+      "A. Alteration of the state of health, to come manifest, to be in order by the signs and symptoms",
+      "B. The invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. a common bacterial skin infection",
+      "D. a tender mass generally surrounded by a colored area from pink to deep red"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "125- 125- What are causes hot abscess ?",
+    "options": [
+      "A. bacillus diphteric",
+      "B. bacillus infection and parasites",
+      "C. bacteria infection and Parasites",
+      "D. bacillus typhical"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "126- What are causes hot abscess ?",
+    "options": [
+      "A. bacterium Clostridium tetani",
+      "B. inflammation of swelling at the site of infection and the death of nearby tissue",
+      "C. Clostridium perfringens",
+      "D. Bacillus anthracis"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "127-What are the signs of abscesses ? It is :",
+    "options": [
+      "A. Swelling and becomes fluctuant when palpated, if superficial",
+      "B. pain, headache, fever, muscle spasms",
+      "C. pain, redness, swelling, heat",
+      "D. abdominal pain, vomiting, nausea, diarrhea"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "128- What are the signs of abscesses ? the signs of abscesses :",
+    "options": [
+      "A. abdominal pain, vomiting, nausea, diarrhea",
+      "B. when palpated, it present wave-like motion is caused by movement of the pus inside the abscess",
+      "C. pain, headache, fever, muscle spasms",
+      "D. pain, redness, swelling, heat"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "129- What are the signs of abscesses ? the signs of abscesses :",
+    "options": [
+      "A. pain, redness, swelling, heat",
+      "B. abdominal pain, vomiting, nausea, diarrhea",
+      "C. pain, headache, fever, muscle spasms",
+      "D. There may also be high temperature or fever, redness, swelling and chills"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "130- What is abscesses diagnosed ? Abscesses is diagnosed by signs, there are :",
+    "options": [
+      "A. when inspected : inflammation, heat, redness, and swelling",
+      "B. physical examination, blood tests, and X-rays",
+      "C. physical exam, medical and immunization history",
+      "D. when palpated, on finding antibodies, it present: abdominal pain, nausea, vomiting"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "131- What are the symptoms of abscess ?",
+    "options": [
+      "A. pain and redness or inflammation of your skin",
+      "B. inflammation, fever, vomiting, diarrhea, fatigue",
+      "C. swelling and becomes fluctuant and loss of function of skin",
+      "D. swelling, pain, heat, and redness"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "132- What is cutaneous and subcutaneous abscesses diagnosed ? Or * What is superficial abscess diagnosed ? Superficial abscesses is diagnosed by :",
+    "options": [
+      "A. ultrasonography, and CT scan",
+      "B. physical examination",
+      "C. physical exam, blood tests, and X-rays",
+      "D. on a physical exam, medical and immunization history"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "133- What is differential diagnosed of abscesses?",
+    "options": [
+      "A. cellulitis and paronychia",
+      "B. cellulitis and necrotising fascilitis",
+      "C. Hidradenitis suppuration",
+      "D. phlegmon"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "137- What are the symptoms of Boils ? It is :",
+    "options": [
+      "A. pain and redness or inflammation of your skin",
+      "B. inflammation, fever, vomiting, diarrhea, fatigue",
+      "C. swelling, pain, heat, and redness",
+      "D. swelling and becomes fluctuant and loss of function of skin"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "138- What is Boils ? It is :",
+    "options": [
+      "A. a deep folliculitis, infection of the hair follicle",
+      "B. the invasion and multiplication of microorganisms such as bacteria, viruses, and parasites",
+      "C. Infectious disease, the skin form small blister with surrounding swelling",
+      "D. a common bacterial skin infection"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "139- What are the signs of Boils? the signs of Boils :",
+    "options": [
+      "A. pain and redness or inflammation of your skin",
+      "B. Bumpy, red, pus-filled lumps around a hair follicle",
+      "C. pain, redness, swelling, heat",
+      "D. pain, redness, warm, and swelling"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "140- What are the signs of Boils? the signs of Boils :",
+    "options": [
+      "A. warm, redness, very painful, and bumpy",
+      "B. inflammation, fever, vomiting, diarrhea, fatigue",
+      "C. pain and redness or inflammation of your skin",
+      "D. swelling and becomes fluctuant and loss of function of skin"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "141- What are causes of Boils? It is most commonly caused by :",
+    "options": [
+      "A. the bacillus Spirochetis",
+      "B. the bacterium, usually the pyogenic: Staphylococcus aureus",
+      "C. the bacillus of Koch",
+      "D. the bacillus typhical"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "142- What are systemic factors that lower resistance commonly of Boils? * The systemic factors that lower resistance commonly of Boils are detectable, including :",
+    "options": [
+      "A. hypotension, obesity, and hematologic undisorders",
+      "B. hypertension, obesity, and hematologic undisorders.",
+      "C. diabetes, obesity, and hematologic disorders",
+      "D. hypertension, diabetes, obesity, and hematologic disorders."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "143- What are Boils ? Boils are :",
+    "options": [
+      "A. the development of disease, can have long time",
+      "B. common bacterial skin infection",
+      "C. Infectious disease, the skin form small blister with surrounding swelling",
+      "D. bacterial or fungal infections of hair follicles"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "144- What are symptoms in a severe infection, an individual of Boils ? They are :",
+    "options": [
+      "A. fever, vomiting, diarrhea, fatigue",
+      "B. pain and redness or inflammation of your skin",
+      "C. fever, swollen lymph nodes, and fatigue",
+      "D. swelling and becomes fluctuant and loss of function of skin"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "145- The Boils may also appear around the eye, where they are called:",
+    "options": [
+      "A. styes ou orgelet",
+      "B. pus fats",
+      "C. scarring",
+      "D. impetigo"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "146- The Boils are bacterial or fungal infections, is another word for a boil, also called :",
+    "options": [
+      "A. impetigo",
+      "B. scarring",
+      "C. pus fats",
+      "D. furuncle"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "147- Individual boils clustered together are called :",
+    "options": [
+      "A. impetigo or is an abscess.",
+      "B. styes",
+      "C. furuncle",
+      "D. carbuncles or is an abscess"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "148- What are diagnosis of Boils? Diagnostic of Boils by :",
+    "options": [
+      "A. clinical examination and include culturing of the lesion",
+      "B. ultrasonography, and CT scan",
+      "C. physical exam, blood tests, and X-rays",
+      "D. physical exam, medical and immunization history"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "149- The most common complications of boils are :",
+    "options": [
+      "A. styes and abscess",
+      "B. scarring and impetigo",
+      "C. pus fats and carbuncles",
+      "D. swollen lymph nodes"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "152- What is phlegmon ?",
+    "options": [
+      "A. a localized area of acute inflammation of the soft tissues",
+      "B. the death of body tissue",
+      "C. made up of an abnormal cells growth in the body.",
+      "D. a lesion or about infection of the tip of the finger or thumb"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "153- What is commonly caused phlegmon ? Commonly cause phlegmon is :",
+    "options": [
+      "A. bacterial infection",
+      "B. the herpes simplex virus (HSV)",
+      "C. an injury or infection",
+      "D. the bacterium only, and usually the pyogenic Staphylococcus aureus"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "154- What are the major symptoms of phlegmon ?",
+    "options": [
+      "A. Tumor, dolor, calor and rubor or redness",
+      "B. lesions generally small and very painful to the touch",
+      "C. pale skin that quickly turns gray",
+      "D. lesions generally small and no pain in the area around a wound to the touch."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "155- What are the symptoms of phlegmon ? The symptoms of phlegmon are :",
+    "options": [
+      "A. swelling, reddening and tenderness of the skin of infected finger",
+      "B. swelling, pain, heat, and redness",
+      "C. skin breakdown and change in skin color to red or black",
+      "D. inflammation, swelling, heat or fever, sweating"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "156- Phlegmon : There may be systemic signs of infection, Such as :",
+    "options": [
+      "A. pale skin that quickly turns gray",
+      "B. fever, headache, sweating, and loss of appetite",
+      "C. swelling, pain, heat, and redness",
+      "D. swelling, reddening and tenderness of the skin of infected finger"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "157- What is diagnosed of Phlegmon ? It is diagnosed by :",
+    "options": [
+      "A. medical imaging, ultrasound and CT imaging",
+      "B. blood test, clinical, and physical examination can confirm",
+      "C. severely damaged tissues ordering normal tests",
+      "D. the signs and symptoms of muscle spasms, stiffness and pain"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "158- What is differential diagnosis of Phlegmon ? by :",
+    "options": [
+      "A. cellulitis and paronychia",
+      "B. cellulitis and abscess",
+      "C. necrotising fascilitis,",
+      "D. sebaceous cyst"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "159- What is phlegmon ? Phlegmon is :",
+    "options": [
+      "A. the soft tissues, may be used for inflammation related to a bacterial infection",
+      "B. an abnormal cells growth in the body",
+      "C. a lesion or about infection of the tip of the finger or thumb",
+      "D. a manifestations and diagnosis of disease"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "166- - What are the cardinal signs of gas grangrene ? There are :",
+    "options": [
+      "A. Tumor, dolor, calor and rubor or redness",
+      "B. lesions generally small and very painful to the touch",
+      "C. inflammation, swelling, heat or fever, sweating",
+      "D. numbness, pain, coolness, and tachycardia"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "167- What are the causes of gas gangrene ? Gas gangrene is most commonly caused by :",
+    "options": [
+      "A. bacterial infection",
+      "B. the herpes simplex virus (HSV)",
+      "C. an injury or infection",
+      "D. infection with Clostrium perfringens"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "168- What are the causes of gas gangrene ? Gas gangrene is most commonly caused by :",
+    "options": [
+      "A. bacterial infection",
+      "B. the herpes simplex virus (HSV)",
+      "C. an injury or infection",
+      "D. a type of tissue death caused by not enough blood supply"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "169- Gas gangrene can occur anywhere on the body, but it most commonly affects the arms or legs. Common symptoms include :",
+    "options": [
+      "A. increased heart rate, fever, and air under the skin",
+      "B. lesions generally small and very painful to the touch",
+      "C. inflammation, calor, dolor, rubor, and tumor",
+      "D. Tumor, dolor, calor and rubor or redness"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "170- What are the causes of gas gangrene ? Gas gangrene is most commonly caused by :",
+    "options": [
+      "A. a Gram-positive spore-forming bacillus like Clostridium, also produces powerful exotoxins, myonecrosis",
+      "B. bacterial infection",
+      "C. the herpes simplex virus (HSV)",
+      "D. the bacterium only, and usually the pyogenic Staphylococcus aureus"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "171- 6- The incubation period of gas gangrene is about :",
+    "options": [
+      "A. 14 hours",
+      "B. 20 hours",
+      "C. 24 hours",
+      "D. 34 hours"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "172- The Complications gas gangrene are :",
+    "options": [
+      "A. Septicemia",
+      "B. Sepsis",
+      "C. Fever",
+      "D. skin breakdown."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "173- Gas gangrene is :",
+    "options": [
+      "A. the death of body tissue",
+      "B. the live of body cells",
+      "C. a normal tissue of body",
+      "D. severe disease"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "174- Harass reaction is useful for the identification of :",
+    "options": [
+      "A. Clostridium tetani",
+      "B. Clostridium difficile",
+      "C. Clostridium botulinum",
+      "D. Clostridium perfringens"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "175- The Symptoms of Gas Gangrene are :",
+    "options": [
+      "A. water under the skin",
+      "B. pale skin that quickly turns gray",
+      "C. germ under the skin",
+      "D. no pain in the area around a wound"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "176- The infection causes of gas gangrene is :",
+    "options": [
+      "A. Streptococcus and Escherichia coli",
+      "B. toxins that cause tissue live and release a gas",
+      "C. toxins that cause tissue death and release a gas",
+      "D. Clostridium difficile."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "177- How is gas gangrene diagnosed ? Diagnostic gas gangrene by :",
+    "options": [
+      "A. severely damaged tissues",
+      "B. skin culture to test for the present of Colibacillus",
+      "C. ordering normal tests",
+      "D. wounds that are very deep : a type of tissue death"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "178- Diagnostic gas gangrene by :",
+    "options": [
+      "A. ordering normal tests.",
+      "B. skin culture to test for the present of Colibacillus",
+      "C. severely damaged tissues",
+      "D. performing a physical examination and ordering various tests: skin culture and blood tests +"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "179- Diagnostic gas gangrene by :",
+    "options": [
+      "A. skin culture to test for the present of Colibacillus",
+      "B. skin culture to test for the present of Staphylococcus aureus",
+      "C. clinical examination, blood tests an abnormally high white blood cell count",
+      "D. severely damaged tissues and ordering normal tests."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "180- Regarding gas gangrene one of the following is correct :",
+    "options": [
+      "A. it is due to Clostridium difficile infection",
+      "B. Clostridial species are gram-negative spore forming anaerobes",
+      "C. the clinical features are due to the release of protein endotoxin",
+      "D. gas is invariably present in the muscle compartments"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "181- Regarding gas gangrene one of the following is correct:",
+    "options": [
+      "A. It is often seen in infections with C. Perfringens, cause myonecrosis by specific-exotoxins significant skin breakage, in general, enter through the body",
+      "B. Clostridial species are gram-negative spore forming anaerobes",
+      "C. the clinical features are due to the release of protein endotoxin",
+      "D. it is due to Clostridium Botulinum infection"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "182- Regarding dry gas gangrene one of the following is correct :",
+    "options": [
+      "A. It is due to Clostridium tetani infection",
+      "B. a form of coagulative necrosis that develops in ischemic tissue",
+      "C. The clinical featues are due to the release of protein endotoxin",
+      "D. Clostridial species are gram-negative spore forming anaerobes."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "183- Regarding dry gas gangrene one of the following is correct :",
+    "options": [
+      "A. It is due to Clostridium tetani infection",
+      "B. Clostridial species are gram-negative spore forming anaerobes.",
+      "C. often due to peripheral artery disease, but can be due to acute limb ischemia",
+      "D. The clinical features are due to the release of protein endotoxin"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "184- Regarding wet, or infected, gangrene one of the following is correct :",
+    "options": [
+      "A. It has a poor prognosis (compared to dry gangrene) due to sepsis resulting from the free communication between infected fluid and circulatory fluid",
+      "B. It is due to Clostridium Botulinum infection",
+      "C. Clostridial species are gram-negative spore forming anaerobes.",
+      "D. The clinical features are due to the release of protein endotoxin"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "185- Wet gangrene of the foot is characterized by :",
+    "options": [
+      "A. thriving bacteria",
+      "B. thriving bacillus",
+      "C. thriving virus",
+      "D. thriving parasites."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "196- The signs and symptoms of lung abscess are :",
+    "options": [
+      "A. fever, fatigue, loss of appetite, cough that brings up sputum",
+      "B. nausea, vomiting, diarrhea, abdominal pain",
+      "C. pain, redness and tenderness in the affected area, or inflammation of your skin",
+      "D. fever, chest pain, shortness of breath"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "197- Lung abscess is :",
+    "options": [
+      "A. a localized collection of pus",
+      "B. a localized area of acute inflammation of the soft tissues",
+      "C. a common bacterial skin infection",
+      "D. a type of liquefactive necrosis and formation of cavities (more than 2 cm) containing necrotic debris"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "198- What is lung abscess? Lung abscess is :",
+    "options": [
+      "A. a bacterial infection that occurs in the lung tissue",
+      "B. a infection of the hair follicle",
+      "C. a localized area of acute inflammation of the soft tissues",
+      "D. a common bacterial skin infection"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "199- What is diagnosis lung abscess? Diagnosis lung abscess is by :",
+    "options": [
+      "A. severely damaged tissues",
+      "B. usually determined with a chest X-ray (opacity)",
+      "C. on finding antibodies and the toxin in the blood, by microbial culture.",
+      "D. based on a physical exam, medical and immunization history"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "200- What is the most common cause of lung abscess? The most common pathogens of lung abscesses due :",
+    "options": [
+      "A. to aspiration (pneumonitis : vomit or pus) are anaerobic bacteria",
+      "B. Bacteria infection and Parasites",
+      "C. infection by the bacterium and Virus",
+      "D. a type of tissue death caused by not enough blood supply"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "201- How serious a lung abscess ?",
+    "options": [
+      "A. a localized collection of pus",
+      "B. a localized area of acute inflammation of the soft tissues",
+      "C. a common bacterial skin infection",
+      "D. The infection causes tissue to die (cavitary lung lesions), and pus collects in that space"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "202- What are the signs and symptoms of lung abscess ? They are :",
+    "options": [
+      "A. abdominal pain, diarrhea, nausea, vomiting",
+      "B. Acute fever, loss of appetite, sputum and weight loss",
+      "C. pain, redness and tenderness in the affected area, or inflammation of your skin",
+      "D. fever, chest pain, shortness of breath"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "203- What are the signs and symptoms of lung abscess ? They are :",
+    "options": [
+      "A. spasms and stiffness of your abdominal muscles",
+      "B. pain, heat, swelling, and redness",
+      "C. Chest pain, night sweats, loss of appetite, and weight loss",
+      "D. small blister with surrounding swelling"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "204- Lung abscess: If the abscess ruptures into the bronchus there is :",
+    "options": [
+      "A. a foul productive cough",
+      "B. a foul productive sputum",
+      "C. diarrhea, acute fever and nausea",
+      "D. a foul productive vomiting"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "205- What are diagnosis of lung abscess? A lung abscess is typically diagnosed in :",
+    "options": [
+      "A. one ways",
+      "B. two ways",
+      "C. three ways",
+      "D. four ways"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "206- What are diagnosis of lung abscess?",
+    "options": [
+      "A. chest X-ray and bronchoscopy",
+      "B. ultrasonography and bronchoscopy",
+      "C. blood test and ordering normal tests",
+      "D. ultrasonography, and CT scan"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "207- What are the complications of lung abscess? Possible is complications of a lung abscess include :",
+    "options": [
+      "A. fever and septicemia",
+      "B. skin breakdown and sepsis",
+      "C. meningitis and blood infection",
+      "D. chronic abscess, empyema, and bronchopleural fistula"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "220. A patient who is being treated for partial thickness burns, on 60% of the body is now in the acute phase RI EXUQ PDQDJHPHQW 7KH QXUVH DVVHVVHV WKH SDWLHQW IRU D SRVVLEOH &XUOLQJ¶V 8OFHU :KDW VLJQV DQG V\\PSWRPV can present with this condition?",
+    "options": [
+      "A. Difficulty swallowing and gagging",
+      "B. Burning, gnawing sensation pain in the stomach and vomiting",
+      "C. Dark red or gray sores on the soles of the feet",
+      "D. Swelling and pain on the area distal to the burn"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "221. A patient is in the acute phase of burn management. The patient experienced full-thickness burns to the SHULQHXP DQG VDFUDO DUHD RI WKH ERG\\ ,Q WKH SDWLHQW¶V SODQ RI FDUH ZKLFK QXUVLQJ GLDJQRVLV LV SULRULW\\ DW WKLV time?",
+    "options": [
+      "A. Impaired skin integrity",
+      "B. Risk for fluid volume overload",
+      "C. Risk for infection",
+      "D. Ineffective coping"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "222. What are some patient priorities during the emergent phase of burn management ?",
+    "options": [
+      "A. Wound closure",
+      "B. Nutrition",
+      "C. Psychosocial",
+      "D. Fluid volume"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "223. What are some patient priorities during the emergent phase of burn management?",
+    "options": [
+      "A. Nutrition",
+      "B. Respiratory status",
+      "C. Wound closure",
+      "D. Psychosocial"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "224. A client has just arrived to the Emergency Department and has sustained burns on the front and back of the right arm and leg, what percentage of upper and lower is this?",
+    "options": [
+      "A. 9%",
+      "B. 18%",
+      "C. 27%",
+      "D. 36%"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "225. Select the patient below who is at most risk for complications following a burn :",
+    "options": [
+      "A. A 42 year old male with partial-thickness burns on the front of the right and left arms and legs.",
+      "B. A 25 year old female with partial-thickness burns on the front of the head and neck and front and back of the torso Æ = 40.5% TSBA burned (= option A 27%, + C: 4.5%, + D: 9% = 40.5%)",
+      "C. A 36 year old male with full-thickness burns on the front of the left arm.",
+      "D. A 10 year old with superficial burns on the right leg."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "226. During the emergent phase of burn management, you would expect the following lab values:",
+    "options": [
+      "A. Low sodium, low potassium, high glucose, low hematocrit",
+      "B. High sodium, low potassium, low glucose, high hematocrit",
+      "C. High sodium, high potassium, high glucose, low hematocrit",
+      "D. Low sodium, high potassium, high glucose, high hematocrit"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "227. The signs and the symptoms of your second-degree burns :",
+    "options": [
+      "A. Painless and no sensation to touch",
+      "B. blisters, and some thickening of the skin",
+      "C. painful, red, and minor inflammation, or swelling",
+      "D. this burns also extends beyond the skin into tendons and bones."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "228. The signs and the symptoms of your third-degree burns",
+    "options": [
+      "A. Painless and no sensation to touch",
+      "B. blisters, and some thickening of the skin",
+      "C. painful, red, and minor inflammation, or swelling",
+      "D. this burns also extends beyond the skin into tendons and bones."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "229. The signs and the symptoms of your first-degree burns are :",
+    "options": [
+      "A. Painless and no sensation to touch",
+      "B. blisters, and some thickening of the skin",
+      "C. Painful, red, and minor inflammation, or swelling",
+      "D. This burns also extends beyond the skin into tendons and bones."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "230. %XUQV DUH FKDUDFWHUL]HG µN UۑNWۑUDL] E\\",
+    "options": [
+      "A. severe skin damage",
+      "B. painful but no blisters",
+      "C. muscle spasms",
+      "D. Skin form: small blister with surrounding swelling"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "231. A patient has a burn on the back of the torso (or trunk) that is extremely red and painful but no blisters are present. When you pressed on the skin it blanchs. You document this as a:",
+    "options": [
+      "A. 1st degree burn",
+      "B. 2nd degree burn",
+      "C. 3rd degree burn",
+      "D. 4th degree burn."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "232. What are burns? They are :",
+    "options": [
+      "A. a lethal toxin and also known as phospholipase C",
+      "B. characterized by severe skin damage or the affected skin cells to die",
+      "C. infection of the hair follicle.",
+      "D. acute inflammation of the skin or the soft tissues"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "233. A 2 year old comes in with burns from the bath tub to both legs, what percentage of body is this?",
+    "options": [
+      "A. 9.50%",
+      "B. 15%",
+      "C. 19%",
+      "D. 30%"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "234. A 58 year old female patient has superficial partial-thickness burns to the anterior head and neck, (1) front and back of the left arm, front of the right arm (2), posterior trunk (3), front and back of the right leg, and back of the left leg (4). Using the Rule of Nines, calculate the total body surface area percentage that is burned ?",
+    "options": [
+      "A. 54%",
+      "B. 63%",
+      "C. 72%",
+      "D. 81%"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "235. A patient has full-thickness burns on the front and back of both arm and hands. It is nursing priority to:",
+    "options": [
+      "A. Elevate and extend the extremities",
+      "B. Elevate and flex the extremities",
+      "C. Keep extremities below heart level and extended",
+      "D. Keep extremities level with the heart level and flexed"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "236. The nurse notes a patient has full-thickness circumferential burns on the right leg. The nurse would : select all that apply:",
+    "options": [
+      "A. Place cold compressions on the burn and elevate the right leg below the heart level",
+      "B. Assess the distal pulses in the right extremity",
+      "C. Keep extremities below heart level and extended",
+      "D. Place gauze securely around the leg to prevent infection"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "237. As the nurse providing care to a patient who experienced a full-thickness electrical burn (or a severe HOHFWULFDO EXUQ \\RX NQRZ WR PRQLWRU WKH SDWLHQW¶V XULQH IRU",
+    "options": [
+      "A. Protein and red blood cells",
+      "B. Free iron and white blood cells",
+      "C. Hemoglobin and myoglobin",
+      "D. Potassium and urea"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "238. A patient has been brought in to the emergency department with 2nd and 3rd degree burns over 40 percent of his body. The effects of the burn on the cardiovascular system include which of the following?",
+    "options": [
+      "A. Increased mean arterial pressure",
+      "B. Hypervolemic",
+      "C. ECG changes",
+      "D. Hypovolemic shock"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "239. During the acute phase of burn management, what is the best diet for a patient who has experienced severe burns?",
+    "options": [
+      "A. High fiber, low calories, and low protein",
+      "B. High calorie, high protein and carbohydrate +",
+      "C. High potassium, high carbohydrate, and low protein",
+      "D. Low sodium, high protein, and restrict fluids to 1 liter per day"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "240- A patient who is being treated for a first-degree burn include : soaking the wound in cool water for :",
+    "options": [
+      "A. five minutes",
+      "B. ten minutes",
+      "C. fifteen minutes",
+      "D. twenty minutes"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "241- A patient who is being treated for a mild second-degree burn include : running the skin under cool water for :",
+    "options": [
+      "A. five minutes",
+      "B. ten minutes",
+      "C. fifteen minutes",
+      "D. twenty minutes"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "242- During the acute phase of burn management, what is the complications (first, second-degree and third-degree burns) :",
+    "options": [
+      "A. infections, blood loss, and shock",
+      "B. hypertension, fever and septicemia",
+      "C. skin breakdown, blood infection, and sepsis",
+      "D. fever, blood infection, septicemia"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "243- During the acute phase of burn management, dangerously low body temperatures characterize :",
+    "options": [
+      "A. hypothermia",
+      "B. hyperthermia",
+      "C. normal",
+      "D. frisson"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "249- What is septicemia ? Septicemia is :",
+    "options": [
+      "A. Blood poisoning, especially that caused by bacteria or their toxins",
+      "B. viruses, bacteria, or other microbes enter your body and begin to multiply",
+      "C. FKHPLFDOV IURP WKH ERG\\¶V ZKLWH EORRG FHOOV DUH UHOHDVHG LQWR WKH EORRG",
+      "D. a localized area of the soft tissues, may be used for inflammation related to a bacterial infection"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "250- What are the first symptoms of septicemia ?",
+    "options": [
+      "A. coughing, sneezing, fever, vomiting, and diarrhea",
+      "B. Fever, shivering , or feeling cold, fast heart rate, and sweaty",
+      "C. difficulty in swallowing, followed by stiffness of the neck",
+      "D. Pain, heat, general fatigue, and loss of appetite"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "251- What bacteria causes sepsis?",
+    "options": [
+      "A. can occur due to an immune system response",
+      "B. by contact or spread bacillus anthracis",
+      "C. Staphylococcus aureus, Candida species and Neisseria",
+      "D. Staphylococcus and Streptococcus bacteria, such as insect bites,"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "252- What are the three stages of sepsis? There are three stages of sepsis:",
+    "options": [
+      "A. Sepsis, severe sepsis, and septic shock",
+      "B. septic shock, bacteria shock, and spread HSV-2",
+      "C. Sepsis, bacteremia, and spread HSV-1",
+      "D. severe sepsis, severe bacteria, and severe HSV-1, HSV-2"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "253- How long does sepsis take to kill you? Warning as sepsis can kill in :",
+    "options": [
+      "A. 22 hours",
+      "B. 02 hours",
+      "C. 24 hours",
+      "D. 12 hours"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "254- What are the signs and symptoms of septicemia ?",
+    "options": [
+      "A. breathing very fast, fever, chills or feeling cold, fast heart rate",
+      "B. coughing, sneezing, fever, vomiting, and diarrhea",
+      "C. Pain, heat, redness, swelling, and loss of function",
+      "D. Pain, heat, general fatigue, and loss of appetite"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "255- What bacteria causes sepsis? Causes by :",
+    "options": [
+      "A. can occur due to an immune system response",
+      "B. by contact or spread bacillus anthracis",
+      "C. an immune response an infection, and the kidney",
+      "D. Staphylococcus and Streptococcus bacteria, such as insect bites"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "256- What bacteria causes sepsis? Causes by :",
+    "options": [
+      "A. can occur due to an immune system response",
+      "B. by contact or spread bacillus anthracis",
+      "C. Staphylococcus and Streptococcus bacteria, such as insect bites",
+      "D. an immune response triggered by an infection : Pneumonia, fungi, viruses"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "257- What are the following signs of septicemia ? They are :",
+    "options": [
+      "A. easily spread by coming into direct contact HSV-1 and HSV-2",
+      "B. change in mental status, respiratory rate higher than or equal to 22 breaths a minute",
+      "C. Pain, heat, redness, swelling, and loss of function",
+      "D. difficulty in swallowing, followed by stiffness of the neck"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "258- What are the signs sepsis shock of septicemia ? They are :",
+    "options": [
+      "A. Pain, heat, general fatigue, and loss of appetite",
+      "B. coughing, sneezing, fever, vomiting, and diarrhea",
+      "C. easily spread by coming into direct contact HSV-1 and HSV-2",
+      "D. ZKHQ FHUWDLQ FKDQJHV LQ WKH FLUFXODWRU\\ V\\VWHP WKH ERG\\¶V FHOOV DQG KRZ WKH ERG\\ XVHV HQHUJ\\ become more abnormal"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "259- What are the risk factors of septicemia ? Sepsis and septic shock are more common if you :",
+    "options": [
+      "A. are very young or very old and have diabetes or cirrhosis",
+      "B. are old, general fatigue, loss of appetite and uses energy become more abnormal.",
+      "C. are young or old and have hypertension and present HIV",
+      "D. are old, sneezing, vomiting, diarrhea and have cirrhosis"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "270- The lipomas are tumors :",
+    "options": [
+      "A. that grow from fat cells",
+      "B. connective tissue that can grow in any organ.",
+      "C. that develop from the membrane surrounding the brain and spinal cord.",
+      "D. that grow from muscle tissue."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "271- The meningiomas are tumors :",
+    "options": [
+      "A. that grow from fat cells",
+      "B. connective tissue that can grow in any organ",
+      "C. that develop from the membrane surrounding the brain and spinal cord",
+      "D. that grow from muscle tissue"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "272- The Leiomyomas are tumors :",
+    "options": [
+      "A. tumors that grow from nerves",
+      "B. the most common type of benign bone tumor",
+      "C. tumors that grow from smooth muscle",
+      "D. a buildup of blood vessel cells in the skin or internal organs ."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "273- A bone tumor is :",
+    "options": [
+      "A. made up of an abnormal cells growth in the body",
+      "B. any abnormal growth from the bone",
+      "C. derived from mesodermal and epithelial types cells",
+      "D. made up of an normal cells growth in the body."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "274- The Neuromas are :",
+    "options": [
+      "A. a buildup of blood vessel cells in the skin or internal organs",
+      "B. the most common type of benign bone tumor",
+      "C. tumors that grow from smoothe muscle",
+      "D. tumors that grow from nerves"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "275- The myomas are tumors :",
+    "options": [
+      "A. that grow from fat cells",
+      "B. connective tissue that can grow in any organ",
+      "C. that develop from the membrane surrounding the brain and spinal cord",
+      "D. that grow from muscle tissue"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "276- The adenomas are benign tumors starting :",
+    "options": [
+      "A. in the epithelial tissue that coves the organs and glands",
+      "B. in the conjunctival tissue that coves the organs and glands",
+      "C. is the thin layer of tissue covering organs, glands, and other structures",
+      "D. is the thick layer of tissue covering organs, glands, and other structures."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "277- A tumor is :",
+    "options": [
+      "A. made up of an abnormal cells growth in the body",
+      "B. any abnormal growth from the bone",
+      "C. derived from mesodermal and epithelial types cells",
+      "D. made up of an normal cells growth in the body."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "278- The benign tumors, while sometimes :",
+    "options": [
+      "A. painful",
+      "B. potentially dangerous",
+      "C. do not pose the threat",
+      "D. may be suggested by pallor or weight loss to metastasize."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "279- Hemangiomas (blood vessels and skin) are tumors :",
+    "options": [
+      "A. of blood vessel cells in the skin or internal organs",
+      "B. that grow from smooth muscle",
+      "C. that grow from fat cells",
+      "D. that grow from nerves."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "280- The fibromas (or fibroids) are tumors :",
+    "options": [
+      "A. that grow from fat cells",
+      "B. connective tissue that can grow in any organ",
+      "C. that develop from the membrane surrounding the brain and spinal cord.",
+      "D. that grow from muscle tissue."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "281- The papillomas are tumors :",
+    "options": [
+      "A. that grow from smooth muscle",
+      "B. that grow from fat cells",
+      "C. that grow from epithelial tissue",
+      "D. that grow from nerves"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "282- What causes a benign tumor to form? Causes a benign tumor is :",
+    "options": [
+      "A. known infection",
+      "B. abnormal cells epithelial tissue",
+      "C. unknown +",
+      "D. very abnormal cells"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "283- Symptoms of a benign tumor include :",
+    "options": [
+      "A. night sweats, weight loss, loss of appetite, fatigue",
+      "B. coughing, sneezing, fever, vomiting, and diarrhea",
+      "C. general fatigue, pain, heat, and loss of appetite",
+      "D. feeling cold, fast heart rate, pain, and fever"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "284- Many internal benign tumors are found and located by :",
+    "options": [
+      "A. imaging tests",
+      "B. blood tests",
+      "C. x-rays",
+      "D. surgery"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "285- Many internal benign tumors are found and located by imaging tests, including :",
+    "options": [
+      "A. blood tests",
+      "B. CT scans and MRI scans",
+      "C. surgery",
+      "D. X ray"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "286- If a tumor is benign or malignant, only laboratory tests can determine this with certainty.",
+    "options": [
+      "A. No",
+      "B. yes"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "298- The sarcomas is type of malignant tumors and it is derived from :",
+    "options": [
+      "A. mesodermal",
+      "B. epithelial types of cells",
+      "C. conjonctival types of cells",
+      "D. endodermal cells."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "299- The carcinomas is type of malignant tumors and it is derived from :",
+    "options": [
+      "A. mesodermal",
+      "B. epithelial types of cells",
+      "C. conjonctival types of cells",
+      "D. endodermal cells."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "300- Malignant Tumor is :",
+    "options": [
+      "A. a new growth of tissue in which cell multiplication and progressive; to metastasize",
+      "B. mesenchymal cells",
+      "C. conjonctival types of cells",
+      "D. normal tissue in which cell non multiplication and non invade of the tissue of the body."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "301- The osteochondromas are :",
+    "options": [
+      "A. a buildup of blood vessel cells in the skin or internal organs",
+      "B. the most common type of benign bone tumor",
+      "C. tumors that grow from smooth muscle",
+      "D. tumors that grow from nerves"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "302- Tumors are also called neoplasms, which means that they are :",
+    "options": [
+      "A. composed of new and actively growing tissue",
+      "B. grow from fat cells",
+      "C. connective tissue that can grow in any organ",
+      "D. grow from muscle tissue"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "303- The diagnosis of malignant disease, is always made by :",
+    "options": [
+      "A. history, clinical examination, and paraclinical",
+      "B. signs and symptom",
+      "C. ultrasound and CT imaging.",
+      "D. wounds that are very deep : a type of tissue death"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "304- There are many suspected causes of cancer :",
+    "options": [
+      "A. obesity, poor diet, environmental pollution, and heavy metal exposure",
+      "B. smoking, that grow from fat cells and any organ",
+      "C. alcohol consumption, connective tissue that develop from the membrane surrounding spinal cord",
+      "D. obesity, that grow from fat cells and that grow from muscle tissue."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "305- A malignant tumor manifest itself in four ways or What are the four ways of malignant tumors ?",
+    "options": [
+      "A. abdominal pain, vomiting, nausea, diarrhea",
+      "B. primary tumor, secondary deposits, malignant disease, and paraneoplastic syndromes",
+      "C. pain, headache, fever, muscle spasms",
+      "D. pain, redness, warm, and swelling"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "306- The diagnosis of malignant tumors is always made by :",
+    "options": [
+      "A. blood tests, CT scans and MRI scans",
+      "B. history, X-rays, and CT scans",
+      "C. clinical examination : pain, headache, fever and surgery",
+      "D. history, and clinical examination"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "307- What are the clinical examination of malignant tumors ? They are:",
+    "options": [
+      "A. produce signs in the stomach",
+      "B. produce cervical lymph node, blood tests, and history",
+      "C. produce signs in the chest, produce cervical lymph node, and hepatomegaly",
+      "D. hepatomegaly, pain, headache, and fever"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "308- The most common types of malignant tumors are sarcomas connective tissues such as :",
+    "options": [
+      "A. the breast, lung, thyroid and prostate",
+      "B. fat, tendon, muscle and cartilage",
+      "C. the breast, cervix, cartilage, and fat",
+      "D. muscle, tendon, prostate, and thyroid"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "309- The most common types of malignant tumors are carcinomas : organs and gland tissue such as : connective tissues such as :",
+    "options": [
+      "A. the breast, lung, thyroid and prostate",
+      "B. fat, tendon, muscle and cartilage",
+      "C. the breast, cervix, cartilage, and fat",
+      "D. muscle, tendon, prostate, and thyroid"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "310- The malignant tumors, when as they grow and begin to press against organs : blood vessels and nerves, pain and general soreness at the site may :",
+    "options": [
+      "A. occur",
+      "B. not occur",
+      "C. progressive; to metastasize",
+      "D. progressive; to not metastasize"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "311- The treatment of malignant disease should be considered under :",
+    "options": [
+      "A. two headings",
+      "B. three headings",
+      "C. four headings",
+      "D. five headings"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "312- The two headings of treatment of malignant disease should be considered :",
+    "options": [
+      "A. surgery, radiotherapy, hormone therapy and cytotoxic chemotherapy is not specific",
+      "B. surgery, radiotherapy, cytotoxic chemotherapy",
+      "C. Laser therapy, medical treatment",
+      "D. therapy traduction and medical treatment"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "316- What are the signs and symptoms of chest injury? the signs and symptoms of chest injury are :",
+    "options": [
+      "A. coughing, sneezing, fever, vomiting, and diarrhea",
+      "B. pain, coughing, or sneezing, bruising, swelling, difficulty breathing",
+      "C. difficulty in swallowing, followed by stiffness of the neck, the abdominal muscles, spasm of the jaw muscles",
+      "D. Pain, heat, headach, general fatigue, and loss of appetite"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "317- What are the types of chest injuries ?",
+    "options": [
+      "A. gunshot wounds, shortness of breath",
+      "B. sucking, chest wound, flail chest",
+      "C. fungal, viral, protozoan, and pneumococcus in the chest",
+      "D. connective tissue that can grow in any organ in the chest"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "318- The major mechanisms of chest injuries, there are :",
+    "options": [
+      "A. one major mechanisms,",
+      "B. two major mechanisms,",
+      "C. tree major mechanisms,",
+      "D. four major mechanisms"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "319- What are the symptoms of chest injury? :",
+    "options": [
+      "A. pain, heat, headach, general fatigue, and loss of appetite",
+      "B. coughing, sneezing, fever, vomiting, and diarrhea",
+      "C. difficulty in swallowing, followed by stiffness of the neck, the abdominal muscles",
+      "D. difficulty breathing, failure of the chest, bruising, and coughing"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "320- :K\\ LV WKH WHUP FROODSVHG OXQJ LVQ¶W WRWDOO\\ FRUUHFW LQ WKH FKHVW LQMXU\\\" %HFDXVH WKH FKHVW SUHVHQW",
+    "options": [
+      "A. pain, laceration of the heart,",
+      "B. large vessel damage,",
+      "C. pneuomothorax",
+      "D. pain, general fatigue."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "321- The complications of the chest injury are :",
+    "options": [
+      "A. pneumothorax, haemothorax, paradoxical respiration",
+      "B. pneumothorax, general fatigue, shortness of breath,",
+      "C. pneumothorax, collapsed lung, loss of appetite,",
+      "D. pneumothorax, large vessel damage, coughing."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "322- What are chest injuries? Chest injuries are :",
+    "options": [
+      "A. injuries to the head and neck",
+      "B. injuries to the abdominal wall",
+      "C. injuries to the body",
+      "D. injuries to the chest wall"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "323- What are chest injuries? Chest injuries are :",
+    "options": [
+      "A. injuries any of the organs inside the chest",
+      "B. injuries to the abdomenal wall",
+      "C. injuries to the body",
+      "D. injuries to the head and neck"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "324- How many are there, the mechanisms of chest injuries ? There are :",
+    "options": [
+      "A. one major mechanism of chest injuries",
+      "B. two major mechanisms of chest injuries",
+      "C. three major mechanisms of chest injuries",
+      "D. four major mechanisms of chest injuries"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "325- What are the four major mechanisms of chest injuries ? They are :",
+    "options": [
+      "A. penetrating, blunt, blast, inhalation",
+      "B. penetrating, loss of appetite, collapsed lung and sucking chest wound",
+      "C. collapsed lung, negative intrathoracic pressure, rib fracture and paradoxical movement",
+      "D. air in the space surrounding the lung, swollen area on the chest wall, pain in your stomach and blood in the space surrounding the lung Æ (Blunt : this type of injury is caused by coming into contact with some solidobject that causes increased intrathoracic or chest cavity pressure) ."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "326- What are the complication of chest injuries ? They are :",
+    "options": [
+      "A. rib fracture, and chest infection",
+      "B. pain and sucking chest wound",
+      "C. chest cavity pressure and collapsed lung",
+      "D. swollen area on the chest wall and difficulty inspiration"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "327- The signs of chest injury can vary depending :",
+    "options": [
+      "A. one major mechanism of chest injuries",
+      "B. on the type of injury",
+      "C. on the breathing",
+      "D. on the diagnostic with a physical examination"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "328- How are chest injuries diagnosed ? A chest injury is diagnosed with :",
+    "options": [
+      "A. rib fracture, the signs and history",
+      "B. on the type of injury, chest infection and the signs",
+      "C. a physical examination, CT scan and chest X-ray",
+      "D. history, type of injury, and chest infection"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "329- What are the signs and symptoms of chest injury? the signs and symptoms of chest injury are :",
+    "options": [
+      "A. Pain, heat, headach, general fatigue, and loss of appetite",
+      "B. coughing, sneezing, fever, vomiting, and diarrhea",
+      "C. difficulty in swallowing, followed by stiffness of the neck, spasm of the jaw muscles",
+      "D. tenderness, bruising, coughing or sneezing and pain in the chest"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "330- What causes chest injuries ? Chest injuries may be caused by :",
+    "options": [
+      "A. a blunt injury, a crushing injury, and a penetrating wound",
+      "B. pneumococcus in the chest, chest wound, and flail organ in the chest",
+      "C. chest infection and connective tissue that can grow in any organ in the chest",
+      "D. chest wound, gunshot wounds, and rib fracture"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "331- What causes chest injuries ? Chest injuries may be caused by :",
+    "options": [
+      "A. chest infection and connective tissue that can grow in any organ in the chest",
+      "B. from sport, from a knife, and a road accident",
+      "C. chest wound, gunshot wounds, and rib fracture",
+      "D. pneumococcus in the chest, chest wound, and flail organ in the chest"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "332- How are chest injuries treated ? They are :",
+    "options": [
+      "A. support the circulation, perfusion and antibiotherapy",
+      "B. support the breathing, perfusion and analgesic",
+      "C. medical, surgery and radiotherapy",
+      "D. will depend on the cause of the injury and how serious it is"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "333- How do you know if a chest injury is serious ? It is including :",
+    "options": [
+      "A. pain or difficulty breathing",
+      "B. no pain or no difficulty breathing",
+      "C. Broken bones and normal breathing",
+      "D. Damage the lungs or heart."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "334- How serious is a chest contusion ? Pulmonary contusion , This is a particularly:",
+    "options": [
+      "A. pain or difficulty breathing",
+      "B. dangerous type of injury",
+      "C. non dangerous type of injury",
+      "D. damage the lungs or heart."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "335- The specific types of injuries includes:",
+    "options": [
+      "A. injuries to chest wall. Chest wall contusions or hematomas",
+      "B. injuries to abdominal wall. Abdominal wall contusions or hematomas",
+      "C. injuries to head and brain. Brain contusions or hematomas",
+      "D. injuries to neck and head. Neck wall contusions or hematomas"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "345- What is ischemia ? Æ Ischemia is :",
+    "options": [
+      "A. An inadequate blood supply to an organ or part of the body",
+      "B. An adequate blood supply to an organ or part of the body",
+      "C. LV XVXDOO\\ WKH UHVXOW RI D SDUWLDO RU FRPSOHWH RI \\RXU KHDUW¶V DUWLHV",
+      "D. is might also cause serious normal heart rhythms."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "346- How many of the major types of ischemia stroke are there? There are :",
+    "options": [
+      "A. 2 major types of ischemia stroke",
+      "B. 3 major types of ischemia stroke",
+      "C. 4 major types of ischemia stroke",
+      "D. 5 major types of ischemia stroke"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "347- What are the symptoms of the pre stroke ?",
+    "options": [
+      "A. no numbness, understanding speech, normal walking",
+      "B. Confusion, trouble seeing in one or both eyes, sudden dizziness, trouble walking",
+      "C. understanding speech, weakness in the face, vision problems in one or both eyes",
+      "D. no headache with no obvious cause, no dizziness, normal walking."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "348- The major types of ischemic stroke are :",
+    "options": [
+      "A. serious abnormal heart rhythms",
+      "B. thrombotic and embolic strokes",
+      "C. XVXDOO\\ WKH UHVXOW RI FRPSOHWH EORFNDJH RI \\RXU KHDUW¶V DUWLHV",
+      "D. Sudden difficulty walking and understanding speech."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "349- How many of the signs are there of a stroke? There are :",
+    "options": [
+      "A. 3 signs of a stroke",
+      "B. 4 signs of a stroke",
+      "C. 5 signs of a stroke",
+      "D. 6 signs of a stroke"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "350- What are the cause of ischemia ? Æ The cause ischemia are :",
+    "options": [
+      "A. cholesterol, hypertension, cigarette and atheroma in general",
+      "B. hypotension, triglycerides, thrombotic",
+      "C. cholesterol, embolic, cigarette, and artero-stenosis",
+      "D. atheroma in general, hypotension, thrombotic"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "351- Ischemic cells cannot get enough :",
+    "options": [
+      "A. hydrogen or glucose",
+      "B. oxygen or glucose",
+      "C. cholesterol, or glucose",
+      "D. triglycerides, or glucose"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "352- Ischemic myocardial cells may have decreased :",
+    "options": [
+      "A. convert to aerobic metabolism",
+      "B. produce triglycerides as waste",
+      "C. electrical and muscular function",
+      "D. pain develops from cholesterol and glucose accumulation"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "366- What is stenosis of the mitral valve? Mitral stenosis is :",
+    "options": [
+      "A. a narrowing of the mitral valve opening that blocks or obstructs blood flow from the left atrium to the left ventricle",
+      "B. a largeness of the mitral valve opening blood flow from the left atrium to the left ventricle.",
+      "C. a localized area of acute inflammation of the soft tissues",
+      "D. a localized collection of pus of the mitral valve opening"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "367- What causes mitral stenosis? The most common pathogens of mitral stenosis due to:",
+    "options": [
+      "A. usually results from arthritis , but patients can be born with the condition,",
+      "B. usually results from rheumatic fever, but infants can be born with the condition",
+      "C. anaerobic bacteria infection by virus, and parasites,",
+      "D. a type of tissue mitral valve death caused by not enough blood supply."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "368- What are the signs and symptoms of mitral stenosis?",
+    "options": [
+      "A. fatigue, stenosis of breath, breathe not a word, Heart normal, legs normal,",
+      "B. fatigue, fever, loss of appetite, cough that brings up sputum",
+      "C. fatigue, stenosis of breath, heart palpitations, swollen feet or legs",
+      "D. fever, shortness of breath, chest pain, redness and tenderness in the affected area"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "369- How long can you live with mitral valve stenosis? Symptoms usually take :",
+    "options": [
+      "A. 1 to 2 years",
+      "B. 3 to 4 years",
+      "C. 6 to 10 years",
+      "D. 10 to 20 years"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "370- Is mitral valve stenosis hereditary ?",
+    "options": [
+      "A. the mitral valve prolapse (MVP) syndrome has a strong hereditary tendency+",
+      "B. the heart and rhythms normal no syndrome,",
+      "C. no affected family members are often tall, thin, and straight backs.",
+      "D. although the mitral valve exact cause is unknown."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "371- What are the signs and symptoms of mitral stenosis?",
+    "options": [
+      "A. The usual presenting feature is increasing and episodes of pulmonary with recurrent lung infections.",
+      "B. There may be nocturnal dyspnoea, pulmonary oedema, heart palpitations",
+      "C. There may be nocturnal breath normal, pulmonary is mild and sensations of lend",
+      "D. non swollen feet or legs, heart no palpitations, sensations of lend, fluttering, heartbeat"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "372- What is the stenosis of the mitral valve ? the stenosis of the mitral valve is a consequence of :",
+    "options": [
+      "A. rheumatic valve disease",
+      "B. rheumatic fever",
+      "C. various body tissu",
+      "D. the heart muscle and valve to decreased virulence Streptococcus of organism"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "373- What are the complications of mitral stenosis? They are :",
+    "options": [
+      "A. right heart failure, infective and endocarditis-likely",
+      "B. pain, pneumothorax, large vessel damage",
+      "C. thorax cavity pressure, coughing and collapsed lung",
+      "D. swollen area on the chest wall and difficulty inspiration"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "374- What are diagnosis of ischaemic? Diagnosis of ischaemic are by :",
+    "options": [
+      "A. history, physical examination, and blood tests",
+      "B. usually determined with a chest X-ray",
+      "C. on finding antibodies and the toxin in the blood, by microbial culture.",
+      "D. immunization history, laboratory and symptoms."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "375- What blood tests help diagnose myocardial infarction (ischemia)? They are :",
+    "options": [
+      "A. troponin test",
+      "B. cholesterol test",
+      "C. triglycerides tests",
+      "D. glycemia test"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "386- What is the arterial (artery) disease ? the arterial (artery) disease is :",
+    "options": [
+      "A. a vascular disease that affects the arteries of your body",
+      "B. An inadequate blood supply to an organ or part of the body",
+      "C. blood supply to an organ or part of the body",
+      "D. usually the result of a partial artery of your body"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "387- What is the most common symptom of peripheral artery disease?",
+    "options": [
+      "A. a vascular disease that affects the arteries of your body",
+      "B. Painful cramping in one or both of your hips, coldness in your lower leg or foot",
+      "C. blood supply to an organ or part of your lower leg or foot",
+      "D. usually the result of a partial artery of your body."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "388- Traumatic arterial injuries are due :",
+    "options": [
+      "A. closed and penetrating",
+      "B. gunshot and wounds stabbing,",
+      "C. mural contusion with secondary spam",
+      "D. stenosis and thrombosis."
+    ],
+    "answer": 0
+  },
+  {
+    "q": "389- Types of arterial injury. This injuries is usually a result of :",
+    "options": [
+      "A. artery nontraction, when the artery is non stretched",
+      "B. distraction , when the artery is stretched",
+      "C. mural contusion with secondary spam",
+      "D. stenosis and thrombosis."
+    ],
+    "answer": 1
+  },
+  {
+    "q": "389- Penetrating arterial injuries may result from :",
+    "options": [
+      "A. stenosis and thrombosis",
+      "B. gunshot and wounds stabbing",
+      "C. hemorrhage, and thrombosis immediate",
+      "D. fractures of adjacent bones with displacement of the artery"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "390- Penetrating arterial injuries may result from :",
+    "options": [
+      "A. penetration by bone spicules in fractures",
+      "B. fractures of adjacent bones with displacement of the artery",
+      "C. hemorrhage, and thrombosis immediate",
+      "D. Arterial dissection, and ischaemic muscle"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "391- What are the consequences of arterial injury ? They are :",
+    "options": [
+      "A. fractures of adjacent bones with displacement of the artery",
+      "B. penetration by bone spicules in fractures",
+      "C. stenosis and may not result in thrombosis",
+      "D. Arterial dissection, and ischaemic muscle"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "392- What are the consequences of arterial injury ? They are :",
+    "options": [
+      "A. fractures of adjacent bones with displacement of the artery",
+      "B. penetration by bone spicules in fractures",
+      "C. hemorrhage, and thrombosis immediate",
+      "D. stenosis and may not result in thrombosis"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "393- What are clinical features of arterial injury ? The features of arterial injury may be those of :",
+    "options": [
+      "A. acute ischemia, and haemorrhage",
+      "B. a vascular disease that affects the arteries of your body",
+      "C. Painful cramping in one or both of your hips",
+      "D. Pulse lesseness, paralysis and coldness in your lower leg"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "394- What is clinical acute ischemia of arterial injury ? Acute ischemia of injury is characterized by :",
+    "options": [
+      "A. acute ischemia, and haemorrhage",
+      "B. a vascular disease that affects the arteries of your body",
+      "C. Painful cramping in one or both of your hips",
+      "D. Pulse lesseness, paralysis and coldness in your lower leg"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "395- What are symptoms of arterial injury ? They are :",
+    "options": [
+      "A. cold, clamminess, tachycardia and shock",
+      "B. acute ischemia, and haemorrhage",
+      "C. Painful cramping in one or both of your hips",
+      "D. Pulse lesseness, paralysis and coldness in your lower leg"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "396- What are symptoms of arterial injury ? They are :",
+    "options": [
+      "A. Pulse lesseness, paralysis and coldness in your lower leg",
+      "B. Painful cramping in one or both of your hips",
+      "C. hypovolaemic, hypotension, oliguria progressing to anuria",
+      "D. acute ischemia, and haemorrhage"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "397- What are treatment of closed arterial injury ? They are :",
+    "options": [
+      "A. treat causative factors and fasciotomy",
+      "B. Airway control : Breathing and involve the passage of an endotracheal tube",
+      "C. should be employed and intubation and ventilation considered",
+      "D. If you have a fractured ribs, you may be asked to breathe deeply regularly to"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "398- What are treatment causative factors of arterial injury ? They are:",
+    "options": [
+      "A. should be employed and intubation and ventilation considered",
+      "B. Airway control : Breathing and involve the passage of an endotracheal tube",
+      "C. If the radial pulse does not return rapidly surgical exploration is indicated",
+      "D. If you have a fractured ribs, you may be asked to breathe deeply regularly to."
+    ],
+    "answer": 2
+  },
+  {
+    "q": "405- What is aneurysm ? It is :",
+    "options": [
+      "A. an abnormal permanent dilatation of an artery",
+      "B. a narrowing of artery and blocks or obstructs blood flow",
+      "C. a localized area of acute inflammation of arterial disease",
+      "D. an adequate blood supply to an organ or part of the body"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "406- Morphologically of aneurysm it may be :",
+    "options": [
+      "A. permanent dilatation of an artery",
+      "B. fusiform or saccular",
+      "C. An inadequate blood supply to an organ or part of the body",
+      "D. a sac communicating with an arterial lumen"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "407- How many are there, the types of aneurysm ? There are :",
+    "options": [
+      "A. two types of aneurysms",
+      "B. three types of aneurysms",
+      "C. four types of aneurysms",
+      "D. five types of aneurysms"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "408- What are the true aneurysms ? They are :",
+    "options": [
+      "A. saccular and fusiform aneurysm",
+      "B. dissecting and arteriovenous aneurysms",
+      "C. fusiform and atheromatous degeneration aneurysms",
+      "D. dissecting and rupture the lumen of aneurysm"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "409- What are the false aneurysm ? They are : :",
+    "options": [
+      "A. saccular and fusiform aneurysm",
+      "B. blood leaks out of an artery and dissecting aneurysm",
+      "C. fusiform and atheromatous degeneration aneurysms",
+      "D. dissecting and rupture the lumen of aneurysm"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "410- What is dissecting aneurysm ? Dissecting aneurysm is :",
+    "options": [
+      "A. an abnormal permanent dilatation of an artery",
+      "B. a narrowing of artery and blocks or obstructs blood flow",
+      "C. a communication between adjacent artery and vein",
+      "D. blood forces a passage through a break in the intima of vessel"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "411- What is arteriovenous aneurysms ? It is :",
+    "options": [
+      "A. an abnormal permanent dilatation of an artery",
+      "B. a narrowing of artery and blocks or obstructs blood flow",
+      "C. a communication between adjacent artery and vein",
+      "D. blood forces a passage through a break in the intima of vessel"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "412- What is dissecting aneurysm ? Dissecting aneurysm is :",
+    "options": [
+      "A. an abnormal permanent dilatation of an artery(aneurysm)",
+      "B. a narrowing of artery and blocks or obstructs blood flow",
+      "C. rupture artery back into the lumen and rupture out of the adventitia externally",
+      "D. a communication between adjacent artery and vein"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "413- Etiology of aneurysm, they are :",
+    "options": [
+      "A. rupture out artery into the lumen",
+      "B. infection, traumatic, degenerative",
+      "C. occur extracranially on the circle of Willis",
+      "D. obstructs blood flow and narrowing of artery"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "414- What is the commonest cause of a true aneurysm ? It is :",
+    "options": [
+      "A. atheromatous degeneration of the vessel wall",
+      "B. rupture out artery into the lumen",
+      "C. infection, traumatic, degenerative",
+      "D. Penetration or weakening of the arterial wall"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "415- Aneurysm : What is the cause traumatic ? It is :",
+    "options": [
+      "A. atheromatous degeneration of the vessel wall",
+      "B. tertiary syphilis and mycotic",
+      "C. infection, traumatic, degenerative",
+      "D. Penetration or weakening of the arterial wall by a bullet or knife"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "416- What are the differential diagnosis of aneurysm ? They are :",
+    "options": [
+      "A. dilated and tortuous artery",
+      "B. Thrombosis, and Embolism",
+      "C. Hemangiomas and cherry angioma",
+      "D. narrowing of artery and obstructs blood flow"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "417- What are the complication of aneurysm ? They are :",
+    "options": [
+      "A. dilated and tortuous artery",
+      "B. Thrombosis, and Embolism",
+      "C. Hemangiomas and cherry angioma",
+      "D. narrowing of artery and obstructs blood flow"
+    ],
+    "answer": 1
+  }
+];
+
+let sessionSizes = [30, 30, 30, 30, 30, 30, 30, 30, 48];
+const SESSION_COUNT = 9;
+let activeSession = 0;
+let activeQuestion = 0;
+let showScore = false;
+let selectedAnswers = Array(questions.length).fill(null);
+let adminSelectedGlobal = 0;
+
+const el = (id) => document.getElementById(id);
+const sessionTitle = el('sessionTitle');
+const prevSessionBtn = el('prevSessionBtn');
+const nextSessionBtn = el('nextSessionBtn');
+const progressText = el('progressText');
+const sessionScoreMini = el('sessionScoreMini');
+const progressFill = el('progressFill');
+const bubbles = el('bubbles');
+const quizArea = el('quizArea');
+const adminFab = el('adminFab');
+const adminOverlay = el('adminOverlay');
+const adminPanel = el('adminPanel');
+const closeAdminBtn = el('closeAdminBtn');
+const adminQuestionSelect = el('adminQuestionSelect');
+const adminQuestionText = el('adminQuestionText');
+const adminOptions = el('adminOptions');
+const adminCorrectSelect = el('adminCorrectSelect');
+const addQuestionBtn = el('addQuestionBtn');
+const deleteQuestionBtn = el('deleteQuestionBtn');
+const addOptionBtn = el('addOptionBtn');
+const removeOptionBtn = el('removeOptionBtn');
+
+function sessionStart(sessionIndex) {
+  return sessionSizes.slice(0, sessionIndex).reduce((a, b) => a + b, 0);
+}
+function sessionEnd(sessionIndex) { return sessionStart(sessionIndex) + sessionSizes[sessionIndex]; }
+function currentStart() { return sessionStart(activeSession); }
+function currentQuestions() { return questions.slice(currentStart(), sessionEnd(activeSession)); }
+function globalIndex(sessionIndex = activeSession, localIndex = activeQuestion) { return sessionStart(sessionIndex) + localIndex; }
+function findSessionByGlobal(index) {
+  let running = 0;
+  for (let s = 0; s < SESSION_COUNT; s++) {
+    if (index >= running && index < running + sessionSizes[s]) return s;
+    running += sessionSizes[s];
+  }
+  return SESSION_COUNT - 1;
+}
+function localIndexFromGlobal(index) {
+  const s = findSessionByGlobal(index);
+  return index - sessionStart(s);
+}
+function clampActiveQuestion() {
+  const count = currentQuestions().length;
+  if (count === 0) activeQuestion = 0;
+  else activeQuestion = Math.max(0, Math.min(activeQuestion, count - 1));
+}
+function getSessionStats(sessionIndex = activeSession) {
+  const start = sessionStart(sessionIndex);
+  const end = sessionEnd(sessionIndex);
+  let correct = 0, wrong = 0, skipped = 0, answered = 0;
+  for (let i = start; i < end; i++) {
+    const sel = selectedAnswers[i];
+    if (sel === null || sel === undefined) { skipped++; continue; }
+    answered++;
+    if (sel === questions[i].answer) correct++; else wrong++;
+  }
+  return {correct, wrong, skipped, answered, total: Math.max(0, end - start)};
+}
+function escapeText(str) {
+  return String(str).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+}
+function switchSession(delta) {
+  const next = activeSession + delta;
+  if (next < 0 || next >= SESSION_COUNT) return;
+  activeSession = next;
+  activeQuestion = 0;
+  showScore = false;
+  render();
+}
+function jumpToQuestion(localIndex) {
+  activeQuestion = localIndex;
+  showScore = false;
+  render();
+}
+function selectAnswer(optionIndex) {
+  const gi = globalIndex();
+  if (selectedAnswers[gi] !== null) return;
+  selectedAnswers[gi] = optionIndex;
+  render();
+}
+function nextQuestion() {
+  const count = currentQuestions().length;
+  if (activeQuestion < count - 1) {
+    activeQuestion++;
+    showScore = false;
+  } else {
+    showScore = true;
+  }
+  render();
+}
+function prevQuestion() {
+  if (showScore) { showScore = false; render(); return; }
+  if (activeQuestion > 0) {
+    activeQuestion--;
+    render();
+  }
+}
+function restartSession() {
+  const start = sessionStart(activeSession), end = sessionEnd(activeSession);
+  for (let i = start; i < end; i++) selectedAnswers[i] = null;
+  activeQuestion = 0;
+  showScore = false;
+  render();
+}
+
+function renderShell() {
+  clampActiveQuestion();
+  const qs = currentQuestions();
+  const stats = getSessionStats();
+  sessionTitle.textContent = `Session ${activeSession + 1} of 9`;
+  prevSessionBtn.disabled = activeSession === 0;
+  nextSessionBtn.disabled = activeSession === SESSION_COUNT - 1;
+  progressText.textContent = showScore ? 'Session complete' : `Question ${Math.min(activeQuestion + 1, qs.length)} of ${qs.length}`;
+  sessionScoreMini.textContent = `${stats.answered} answered`;
+  const pct = qs.length ? ((activeQuestion + (showScore ? 1 : 0)) / qs.length) * 100 : 0;
+  progressFill.style.width = `${Math.min(100, pct)}%`;
+
+  bubbles.innerHTML = '';
+  const start = currentStart();
+  qs.forEach((q, idx) => {
+    const gi = start + idx;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bubble';
+    const sel = selectedAnswers[gi];
+    if (sel !== null && sel !== undefined) b.classList.add(sel === q.answer ? 'correct' : 'wrong');
+    if (!showScore && idx === activeQuestion) b.classList.add('active');
+    b.textContent = idx + 1;
+    b.onclick = () => jumpToQuestion(idx);
+    bubbles.appendChild(b);
+  });
+}
+
+function renderQuestion() {
+  const qs = currentQuestions();
+  if (!qs.length) {
+    quizArea.innerHTML = `<div class="score-screen"><h2>No questions in this session.</h2><button onclick="openAdmin()">Open admin panel</button></div>`;
+    return;
+  }
+  const q = qs[activeQuestion];
+  const gi = globalIndex();
+  const selected = selectedAnswers[gi];
+  const answered = selected !== null && selected !== undefined;
+  let optionsHtml = '';
+  q.options.forEach((opt, idx) => {
+    let cls = 'option';
+    if (answered) {
+      cls += ' locked';
+      if (idx === q.answer) cls += ' correct';
+      if (idx === selected && selected !== q.answer) cls += ' wrong';
+    }
+    optionsHtml += `<div class="${cls}" onclick="selectAnswer(${idx})">${escapeText(opt)}</div>`;
+  });
+  quizArea.innerHTML = `
+    <div class="question-card">
+      <div class="question-label">Session ${activeSession + 1} / Question ${activeQuestion + 1}</div>
+      <div class="question-text">${escapeText(q.q)}</div>
+      <div class="answers">${optionsHtml}</div>
+      <div class="nav-row">
+        <button onclick="prevQuestion()">← Previous</button>
+        <button class="primary" onclick="nextQuestion()">${activeQuestion === qs.length - 1 ? 'Finish' : 'Next →'}</button>
+      </div>
+    </div>`;
+}
+
+function renderScore() {
+  const stats = getSessionStats();
+  const percent = stats.total ? Math.round((stats.correct / stats.total) * 100) : 0;
+  const deg = percent * 3.6;
+  quizArea.innerHTML = `
+    <div class="score-screen">
+      <div class="score-circle" style="background: conic-gradient(var(--green) ${deg}deg, var(--light) 0deg);">
+        <div class="score-inner">${percent}%</div>
+      </div>
+      <h2>Session ${activeSession + 1} Score</h2>
+      <div class="score-grid">
+        <div class="stat"><strong>${stats.correct}</strong>Correct</div>
+        <div class="stat"><strong>${stats.wrong}</strong>Wrong</div>
+        <div class="stat"><strong>${stats.skipped}</strong>Skipped</div>
+      </div>
+      <div class="nav-row">
+        <button onclick="showScore=false; render();">Review session</button>
+        <button class="primary" onclick="restartSession()">Restart this session</button>
+      </div>
+    </div>`;
+}
+function render() {
+  renderShell();
+  if (showScore) renderScore(); else renderQuestion();
+  populateAdminQuestionSelect();
+}
+
+prevSessionBtn.onclick = () => switchSession(-1);
+nextSessionBtn.onclick = () => switchSession(1);
+
+function openAdmin() {
+  adminOverlay.classList.add('open');
+  adminPanel.classList.add('open');
+  adminSelectedGlobal = Math.min(globalIndex(), questions.length - 1);
+  populateAdminQuestionSelect();
+  loadAdminQuestion(adminSelectedGlobal);
+}
+function closeAdmin() {
+  adminOverlay.classList.remove('open');
+  adminPanel.classList.remove('open');
+}
+adminFab.onclick = openAdmin;
+closeAdminBtn.onclick = closeAdmin;
+adminOverlay.onclick = closeAdmin;
+
+function populateAdminQuestionSelect() {
+  if (!adminPanel.classList.contains('open')) return;
+  const previous = adminSelectedGlobal;
+  adminQuestionSelect.innerHTML = '';
+  for (let i = 0; i < questions.length; i++) {
+    const s = findSessionByGlobal(i);
+    const local = i - sessionStart(s) + 1;
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `Q${i + 1} — Session ${s + 1} #${local}`;
+    adminQuestionSelect.appendChild(opt);
+  }
+  adminSelectedGlobal = Math.max(0, Math.min(previous, questions.length - 1));
+  adminQuestionSelect.value = adminSelectedGlobal;
+}
+function loadAdminQuestion(index) {
+  if (!questions.length) return;
+  adminSelectedGlobal = Math.max(0, Math.min(index, questions.length - 1));
+  const q = questions[adminSelectedGlobal];
+  adminQuestionSelect.value = adminSelectedGlobal;
+  adminQuestionText.value = q.q;
+  renderOptionEditors(q);
+  renderCorrectSelect(q);
+}
+function renderOptionEditors(q) {
+  adminOptions.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const input = document.createElement('input');
+    input.value = opt;
+    input.placeholder = `Option ${idx + 1}`;
+    input.oninput = () => {
+      questions[adminSelectedGlobal].options[idx] = input.value;
+      renderCorrectSelect(questions[adminSelectedGlobal]);
+      render();
+    };
+    adminOptions.appendChild(input);
+  });
+}
+function renderCorrectSelect(q) {
+  adminCorrectSelect.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const option = document.createElement('option');
+    option.value = idx;
+    option.textContent = `${idx + 1}. ${opt.slice(0, 70)}`;
+    adminCorrectSelect.appendChild(option);
+  });
+  q.answer = Math.max(0, Math.min(q.answer, q.options.length - 1));
+  adminCorrectSelect.value = q.answer;
+}
+adminQuestionSelect.onchange = () => loadAdminQuestion(Number(adminQuestionSelect.value));
+adminQuestionText.oninput = () => {
+  questions[adminSelectedGlobal].q = adminQuestionText.value;
+  render();
+};
+adminCorrectSelect.onchange = () => {
+  questions[adminSelectedGlobal].answer = Number(adminCorrectSelect.value);
+  render();
+};
+addOptionBtn.onclick = () => {
+  const q = questions[adminSelectedGlobal];
+  q.options.push(`${String.fromCharCode(65 + q.options.length)}. New option`);
+  renderOptionEditors(q);
+  renderCorrectSelect(q);
+  render();
+};
+removeOptionBtn.onclick = () => {
+  const q = questions[adminSelectedGlobal];
+  if (q.options.length <= 2) return;
+  q.options.pop();
+  if (q.answer >= q.options.length) q.answer = q.options.length - 1;
+  renderOptionEditors(q);
+  renderCorrectSelect(q);
+  render();
+};
+addQuestionBtn.onclick = () => {
+  const insertAt = sessionEnd(activeSession);
+  questions.splice(insertAt, 0, { q: 'New question', options: ['A. Option A', 'B. Option B', 'C. Option C', 'D. Option D'], answer: 0 });
+  selectedAnswers.splice(insertAt, 0, null);
+  sessionSizes[activeSession] += 1;
+  adminSelectedGlobal = insertAt;
+  activeQuestion = sessionSizes[activeSession] - 1;
+  showScore = false;
+  render();
+  loadAdminQuestion(adminSelectedGlobal);
+};
+deleteQuestionBtn.onclick = () => {
+  if (!questions.length) return;
+  const target = adminSelectedGlobal;
+  const s = findSessionByGlobal(target);
+  if (!confirm('Delete this question?')) return;
+  questions.splice(target, 1);
+  selectedAnswers.splice(target, 1);
+  sessionSizes[s] = Math.max(0, sessionSizes[s] - 1);
+  if (activeSession === s) activeQuestion = Math.min(activeQuestion, Math.max(0, sessionSizes[s] - 1));
+  adminSelectedGlobal = Math.min(target, questions.length - 1);
+  render();
+  if (questions.length) loadAdminQuestion(adminSelectedGlobal);
+};
+
+render();
+</script>
+</body>
+</html>
